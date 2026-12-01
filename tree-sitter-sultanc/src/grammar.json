@@ -39,6 +39,22 @@
         },
         {
           "type": "SYMBOL",
+          "name": "struct_declaration"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "enum_declaration"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "trait_declaration"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "impl_declaration"
+        },
+        {
+          "type": "SYMBOL",
           "name": "const_declaration"
         },
         {
@@ -396,7 +412,7 @@
             },
             {
               "type": "STRING",
-              "value": "وحدة"
+              "value": "وحدة_نمطية"
             }
           ]
         },
@@ -599,7 +615,7 @@
               },
               {
                 "type": "STRING",
-                "value": "وقت_الترجمة"
+                "value": "ترجمة"
               },
               {
                 "type": "STRING",
@@ -647,7 +663,7 @@
               },
               {
                 "type": "STRING",
-                "value": "وحدة"
+                "value": "وحدة_نمطية"
               },
               {
                 "type": "STRING",
@@ -671,7 +687,7 @@
               },
               {
                 "type": "STRING",
-                "value": "غير_معرف"
+                "value": "مجهول"
               },
               {
                 "type": "STRING",
@@ -775,11 +791,11 @@
               },
               {
                 "type": "STRING",
-                "value": "عدد_عائم"
+                "value": "عائم"
               },
               {
                 "type": "STRING",
-                "value": "void"
+                "value": "unit"
               },
               {
                 "type": "STRING",
@@ -867,6 +883,22 @@
               },
               {
                 "type": "STRING",
+                "value": "i128"
+              },
+              {
+                "type": "STRING",
+                "value": "ص128"
+              },
+              {
+                "type": "STRING",
+                "value": "u128"
+              },
+              {
+                "type": "STRING",
+                "value": "ط128"
+              },
+              {
+                "type": "STRING",
                 "value": "asm"
               },
               {
@@ -879,7 +911,7 @@
               },
               {
                 "type": "STRING",
-                "value": "غير_آمن"
+                "value": "خطر"
               },
               {
                 "type": "STRING",
@@ -903,7 +935,7 @@
               },
               {
                 "type": "STRING",
-                "value": "اخرج_من_حلقة"
+                "value": "اخرج"
               },
               {
                 "type": "STRING",
@@ -911,7 +943,7 @@
               },
               {
                 "type": "STRING",
-                "value": "تابع_حلقة"
+                "value": "استمر"
               },
               {
                 "type": "STRING",
@@ -920,6 +952,46 @@
               {
                 "type": "STRING",
                 "value": "نوع"
+              },
+              {
+                "type": "STRING",
+                "value": "struct"
+              },
+              {
+                "type": "STRING",
+                "value": "بنية"
+              },
+              {
+                "type": "STRING",
+                "value": "enum"
+              },
+              {
+                "type": "STRING",
+                "value": "تعداد"
+              },
+              {
+                "type": "STRING",
+                "value": "trait"
+              },
+              {
+                "type": "STRING",
+                "value": "سمة"
+              },
+              {
+                "type": "STRING",
+                "value": "impl"
+              },
+              {
+                "type": "STRING",
+                "value": "نفذ"
+              },
+              {
+                "type": "STRING",
+                "value": "dyn"
+              },
+              {
+                "type": "STRING",
+                "value": "ديناميكي"
               },
               {
                 "type": "STRING",
@@ -1411,7 +1483,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "identifier"
+              "name": "type_parameter"
             },
             {
               "type": "REPEAT",
@@ -1433,7 +1505,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "identifier"
+                    "name": "type_parameter"
                   }
                 ]
               }
@@ -1466,6 +1538,98 @@
           "value": ">"
         }
       ]
+    },
+    "type_parameter": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ":"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "bounds",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "trait_bounds"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "="
+                },
+                {
+                  "type": "FIELD",
+                  "name": "default",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "named_type"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "trait_bounds": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "named_type"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "+"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "named_type"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "parameters": {
       "type": "SEQ",
@@ -1561,34 +1725,7 @@
                   },
                   {
                     "type": "STRING",
-                    "value": "وقت_الترجمة"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "STRING",
-                      "value": "وقت_آلترجمة"
-                    },
-                    "named": false,
-                    "value": "وقت_الترجمة"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "STRING",
-                      "value": "وقت_ألترجمة"
-                    },
-                    "named": false,
-                    "value": "وقت_الترجمة"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "STRING",
-                      "value": "وقت_إلترجمة"
-                    },
-                    "named": false,
-                    "value": "وقت_الترجمة"
+                    "value": "ترجمة"
                   }
                 ]
               }
@@ -1615,8 +1752,33 @@
           "name": "type",
           "content": {
             "type": "SYMBOL",
-            "name": "_type"
+            "name": "_annotation_type"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "="
+                },
+                {
+                  "type": "FIELD",
+                  "name": "default",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -1687,26 +1849,82 @@
           "type": "FIELD",
           "name": "value",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "record_type"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "enum_type"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_type"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_annotation_type"
           }
         },
         {
           "type": "STRING",
           "value": ";"
+        }
+      ]
+    },
+    "struct_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "visibility"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "struct"
+            },
+            {
+              "type": "STRING",
+              "value": "بنية"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type_parameters",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_parameters"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "record_type"
+          }
         }
       ]
     },
@@ -1776,26 +1994,182 @@
           "name": "type",
           "content": {
             "type": "SYMBOL",
-            "name": "_type"
+            "name": "_annotation_type"
+          }
+        }
+      ]
+    },
+    "enum_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "visibility"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "enum"
+            },
+            {
+              "type": "STRING",
+              "value": "تعداد"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "تعدآد"
+              },
+              "named": false,
+              "value": "تعداد"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "تعدأد"
+              },
+              "named": false,
+              "value": "تعداد"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "تعدإد"
+              },
+              "named": false,
+              "value": "تعداد"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type_parameters",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_parameters"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "enum_type"
           }
         }
       ]
     },
     "enum_type": {
-      "type": "REPEAT1",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "|"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "enum_variant"
-          }
-        ]
-      }
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "enum_variant"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "،"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "enum_variant"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": ","
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "،"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
     },
     "enum_variant": {
       "type": "SEQ",
@@ -1921,6 +2295,628 @@
             },
             {
               "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "trait_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "visibility"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "unsafe",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "unsafe"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "خطر"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "auto",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "auto"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "تلقائية"
+                    }
+                  ]
+                },
+                "named": true,
+                "value": "auto_keyword"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "trait"
+            },
+            {
+              "type": "STRING",
+              "value": "سمة"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type_parameters",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_parameters"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ":"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "supertraits",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "trait_bounds"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "trait_body"
+          }
+        }
+      ]
+    },
+    "trait_body": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "associated_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "method_declaration"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "impl_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "unsafe",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "unsafe"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "خطر"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "impl"
+            },
+            {
+              "type": "STRING",
+              "value": "نفذ"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type_parameters",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_parameters"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "trait",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "named_type"
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "for"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "لكل"
+                    }
+                  ]
+                },
+                {
+                  "type": "FIELD",
+                  "name": "type",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_type"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "SYMBOL",
+                "name": "named_type"
+              }
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "impl_body"
+          }
+        }
+      ]
+    },
+    "impl_body": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "associated_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "method_declaration"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "associated_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "type"
+            },
+            {
+              "type": "STRING",
+              "value": "نوع"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ":"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "bounds",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "trait_bounds"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "="
+                },
+                {
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_type"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
+    "method_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "visibility"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "def"
+            },
+            {
+              "type": "STRING",
+              "value": "عرف"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type_parameters",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_parameters"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "alias"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "مرادف"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
+                        "value": "مرآدف"
+                      },
+                      "named": false,
+                      "value": "مرادف"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
+                        "value": "مرأدف"
+                      },
+                      "named": false,
+                      "value": "مرادف"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
+                        "value": "مرإدف"
+                      },
+                      "named": false,
+                      "value": "مرادف"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "alias",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "identifier"
+                      }
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": ","
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "،"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "FIELD",
+                            "name": "alias",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "identifier"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": ","
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "،"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "parameters",
+          "content": {
+            "type": "SYMBOL",
+            "name": "parameters"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "FIELD",
+          "name": "result",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_type"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "body",
+              "content": {
+                "type": "SYMBOL",
+                "name": "block"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
             }
           ]
         }
@@ -2549,8 +3545,65 @@
         {
           "type": "SYMBOL",
           "name": "result_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "dyn_type"
         }
       ]
+    },
+    "dyn_type": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "dyn"
+              },
+              {
+                "type": "STRING",
+                "value": "ديناميكي"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "دينآميكي"
+                },
+                "named": false,
+                "value": "ديناميكي"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "دينأميكي"
+                },
+                "named": false,
+                "value": "ديناميكي"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "دينإميكي"
+                },
+                "named": false,
+                "value": "ديناميكي"
+              }
+            ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "named_type"
+          }
+        ]
+      }
     },
     "primitive_type": {
       "type": "CHOICE",
@@ -2657,15 +3710,6 @@
             {
               "type": "STRING",
               "value": "طبيعي"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "غير_موقع"
-              },
-              "named": false,
-              "value": "طبيعي"
             }
           ]
         },
@@ -2674,7 +3718,47 @@
           "members": [
             {
               "type": "STRING",
-              "value": "void"
+              "value": "float"
+            },
+            {
+              "type": "STRING",
+              "value": "عائم"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "عآئم"
+              },
+              "named": false,
+              "value": "عائم"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "عأئم"
+              },
+              "named": false,
+              "value": "عائم"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "عإئم"
+              },
+              "named": false,
+              "value": "عائم"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "unit"
             },
             {
               "type": "STRING",
@@ -2766,19 +3850,23 @@
           "members": [
             {
               "type": "STRING",
+              "value": "i128"
+            },
+            {
+              "type": "STRING",
+              "value": "ص128"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
               "value": "u8"
             },
             {
               "type": "STRING",
-              "value": "ط8"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "غ8"
-              },
-              "named": false,
               "value": "ط8"
             }
           ]
@@ -2793,15 +3881,6 @@
             {
               "type": "STRING",
               "value": "ط16"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "غ16"
-              },
-              "named": false,
-              "value": "ط16"
             }
           ]
         },
@@ -2814,15 +3893,6 @@
             },
             {
               "type": "STRING",
-              "value": "ط32"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "غ32"
-              },
-              "named": false,
               "value": "ط32"
             }
           ]
@@ -2837,15 +3907,19 @@
             {
               "type": "STRING",
               "value": "ط64"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "u128"
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "غ64"
-              },
-              "named": false,
-              "value": "ط64"
+              "type": "STRING",
+              "value": "ط128"
             }
           ]
         },
@@ -2983,6 +4057,48 @@
         {
           "type": "STRING",
           "value": ">"
+        }
+      ]
+    },
+    "_annotation_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "bounded_function_type"
+        }
+      ]
+    },
+    "bounded_function_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "function_type"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "+"
+              },
+              {
+                "type": "FIELD",
+                "name": "bound",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "named_type"
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -3568,7 +4684,7 @@
           "name": "type",
           "content": {
             "type": "SYMBOL",
-            "name": "_type"
+            "name": "_annotation_type"
           }
         },
         {
@@ -3815,42 +4931,6 @@
               },
               "named": false,
               "value": "طالما"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "بينما"
-              },
-              "named": false,
-              "value": "طالما"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "بينمآ"
-              },
-              "named": false,
-              "value": "طالما"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "بينمأ"
-              },
-              "named": false,
-              "value": "طالما"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "بينمإ"
-              },
-              "named": false,
-              "value": "طالما"
             }
           ]
         },
@@ -3978,34 +5058,34 @@
             },
             {
               "type": "STRING",
-              "value": "اخرج_من_حلقة"
+              "value": "اخرج"
             },
             {
               "type": "ALIAS",
               "content": {
                 "type": "STRING",
-                "value": "آخرج_من_حلقة"
+                "value": "آخرج"
               },
               "named": false,
-              "value": "اخرج_من_حلقة"
+              "value": "اخرج"
             },
             {
               "type": "ALIAS",
               "content": {
                 "type": "STRING",
-                "value": "أخرج_من_حلقة"
+                "value": "أخرج"
               },
               "named": false,
-              "value": "اخرج_من_حلقة"
+              "value": "اخرج"
             },
             {
               "type": "ALIAS",
               "content": {
                 "type": "STRING",
-                "value": "إخرج_من_حلقة"
+                "value": "إخرج"
               },
               "named": false,
-              "value": "اخرج_من_حلقة"
+              "value": "اخرج"
             }
           ]
         },
@@ -4027,34 +5107,34 @@
             },
             {
               "type": "STRING",
-              "value": "تابع_حلقة"
+              "value": "استمر"
             },
             {
               "type": "ALIAS",
               "content": {
                 "type": "STRING",
-                "value": "تآبع_حلقة"
+                "value": "آستمر"
               },
               "named": false,
-              "value": "تابع_حلقة"
+              "value": "استمر"
             },
             {
               "type": "ALIAS",
               "content": {
                 "type": "STRING",
-                "value": "تأبع_حلقة"
+                "value": "أستمر"
               },
               "named": false,
-              "value": "تابع_حلقة"
+              "value": "استمر"
             },
             {
               "type": "ALIAS",
               "content": {
                 "type": "STRING",
-                "value": "تإبع_حلقة"
+                "value": "إستمر"
               },
               "named": false,
-              "value": "تابع_حلقة"
+              "value": "استمر"
             }
           ]
         },
@@ -4614,34 +5694,7 @@
             },
             {
               "type": "STRING",
-              "value": "غير_آمن"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "غير_امن"
-              },
-              "named": false,
-              "value": "غير_آمن"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "غير_أمن"
-              },
-              "named": false,
-              "value": "غير_آمن"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "غير_إمن"
-              },
-              "named": false,
-              "value": "غير_آمن"
+              "value": "خطر"
             }
           ]
         },
@@ -4678,34 +5731,7 @@
               },
               {
                 "type": "STRING",
-                "value": "وقت_الترجمة"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "وقت_آلترجمة"
-                },
-                "named": false,
-                "value": "وقت_الترجمة"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "وقت_ألترجمة"
-                },
-                "named": false,
-                "value": "وقت_الترجمة"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "وقت_إلترجمة"
-                },
-                "named": false,
-                "value": "وقت_الترجمة"
+                "value": "ترجمة"
               }
             ]
           },
@@ -6872,34 +7898,7 @@
               },
               {
                 "type": "STRING",
-                "value": "وقت_الترجمة"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "وقت_آلترجمة"
-                },
-                "named": false,
-                "value": "وقت_الترجمة"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "وقت_ألترجمة"
-                },
-                "named": false,
-                "value": "وقت_الترجمة"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "وقت_إلترجمة"
-                },
-                "named": false,
-                "value": "وقت_الترجمة"
+                "value": "ترجمة"
               }
             ]
           },
@@ -6996,7 +7995,7 @@
               },
               {
                 "type": "STRING",
-                "value": "غير_معرف"
+                "value": "مجهول"
               }
             ]
           },
@@ -7079,7 +8078,7 @@
         },
         {
           "type": "STRING",
-          "value": "غير_معرف"
+          "value": "مجهول"
         }
       ]
     },

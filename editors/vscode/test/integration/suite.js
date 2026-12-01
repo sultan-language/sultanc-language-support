@@ -60,7 +60,7 @@ async function run() {
     await check('hover on record shows its fields', async () => {
         const text = hoverText(await vscode.commands.executeCommand(
             'vscode.executeHoverProvider', en.uri, positionOf(en, 'Point = {', 1)));
-        assert.match(text, /type Point = \{ x: int, y: int \};/);
+        assert.match(text, /struct Point \{ x: int, y: int \}/);
     });
 
     await check('Arabic file hover uses Arabic labels and types', async () => {
@@ -113,17 +113,23 @@ async function run() {
         const editor = await vscode.window.showTextDocument(en);
         const position = positionOf(en, 'return 0;');
         await editor.edit((b) => b.insert(position, 'let cx: int = corner.\n    '));
-        const diags = await until(() => {
-            const items = vscode.languages.getDiagnostics(en.uri);
-            return items.length ? items : null;
-        });
-        assert.ok(diags && diags.length > 0, 'no diagnostics');
-        assert.strictEqual(diags[0].source, 'SultanC');
-        const list = await vscode.commands.executeCommand(
-            'vscode.executeCompletionItemProvider', en.uri, positionOf(en, 'corner.\n', 7), '.');
-        const labels = list.items.map((i) => (typeof i.label === 'string' ? i.label : i.label.label));
-        assert.deepStrictEqual(labels.sort(), ['x', 'y']);
-        await vscode.commands.executeCommand('workbench.action.files.revert');
+        // Revert even when a check fails, so the later tests see the file as it is.
+        try {
+            const diags = await until(() => {
+                const items = vscode.languages.getDiagnostics(en.uri);
+                return items.length ? items : null;
+            });
+            assert.ok(diags && diags.length > 0, 'no diagnostics');
+            assert.strictEqual(diags[0].source, 'SultanC');
+            const list = await vscode.commands.executeCommand(
+                'vscode.executeCompletionItemProvider', en.uri, positionOf(en, 'corner.\n', 7), '.');
+            const labels = list.items.map((i) => (typeof i.label === 'string' ? i.label : i.label.label));
+            // The compiler also offers `into_iter` (إلى_مكرر) on every receiver
+            // (sultanc-analyzer docs/COMPILER_REQUESTS.md C11): left out here.
+            assert.deepStrictEqual(labels.filter((l) => l !== 'إلى_مكرر').sort(), ['x', 'y']);
+        } finally {
+            await vscode.commands.executeCommand('workbench.action.files.revert');
+        }
     });
 
     await check('Cmd+Click on an import opens the module', async () => {
@@ -224,7 +230,7 @@ async function run() {
     });
 
     await check('Test Explorer: tests from the compiler, run with sultanc test', async () => {
-        const text = 'import std.debug.assert;\nimport std.error.failure;\n\n@@test\ndef doubles(): void {\n    assert(2 * 2 == 4);\n}\n\n@@test\ndef wrong(): result int, Error {\n    return result.err(error_new("2 * 2 is not 5"));\n}\n\ndef main(): int { return 0; }\n';
+        const text = 'import std.debug.assert;\nimport std.error.failure;\n\n@@test\ndef doubles(): unit {\n    assert(2 * 2 == 4);\n}\n\n@@test\ndef wrong(): result int, Error {\n    return result.err(error_new("2 * 2 is not 5"));\n}\n\ndef main(): int { return 0; }\n';
         const uri = vscode.Uri.joinPath(folder, 'tests_probe.sn');
         await vscode.workspace.fs.writeFile(uri, Buffer.from(text));
         const probe = await vscode.workspace.openTextDocument(uri);
@@ -336,7 +342,7 @@ async function run() {
 
     await check('Debug lens: builds one test with --no-run and stops at a breakpoint inside it', async () => {
         const uri = vscode.Uri.joinPath(folder, 'tests', 'debug_test.sn');
-        const text = 'import std.debug.assert;\n\ndef double(x: int): int { return x * 2; }\n\n@@test\ndef doubles(): void {\n    let n: int = double(2);\n    assert(n == 4);\n}\n\ndef main(): int { return 0; }\n';
+        const text = 'import std.debug.assert;\n\ndef double(x: int): int { return x * 2; }\n\n@@test\ndef doubles(): unit {\n    let n: int = double(2);\n    assert(n == 4);\n}\n\ndef main(): int { return 0; }\n';
         await vscode.workspace.fs.writeFile(uri, Buffer.from(text, 'utf8'));
         const events = [];
         const tracker = vscode.debug.registerDebugAdapterTrackerFactory('sultanc', {

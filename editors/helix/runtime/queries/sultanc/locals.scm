@@ -4,6 +4,7 @@
 ; same-file highlight of definitions and references.
 (source_file) @local.scope
 (function_declaration) @local.scope
+(method_declaration) @local.scope
 (block) @local.scope
 (closure_expression) @local.scope
 (match_arm) @local.scope
@@ -16,5 +17,8 @@
 (binding_pattern (identifier) @local.definition)
 (function_declaration name: (identifier) @local.definition)
 (type_declaration name: (identifier) @local.definition)
+(struct_declaration name: (identifier) @local.definition)
+(enum_declaration name: (identifier) @local.definition)
+(trait_declaration name: (identifier) @local.definition)
 
 (identifier) @local.reference

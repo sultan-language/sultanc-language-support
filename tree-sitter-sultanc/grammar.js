@@ -82,8 +82,8 @@ function ctx(...words) {
 const BOOLEANS = SURFACE.booleanLiterals.flatMap((b) => [b.english, b.arabic]);
 
 const PRIMITIVE_TOKENS = [
-  'ANY', 'BOOL', 'STRING', 'CHAR', 'INT', 'UINT', 'VOID',
-  'I8', 'I16', 'I32', 'I64', 'U8', 'U16', 'U32', 'U64', 'F32', 'F64',
+  'ANY', 'BOOL', 'STRING', 'CHAR', 'INT', 'UINT', 'FLOAT', 'VOID',
+  'I8', 'I16', 'I32', 'I64', 'I128', 'U8', 'U16', 'U32', 'U64', 'U128', 'F32', 'F64',
 ];
 
 // Identifier character classes come from the compiler's identifier policy.
@@ -175,6 +175,10 @@ module.exports = grammar({
       $.alias_declaration,
       $.function_declaration,
       $.type_declaration,
+      $.struct_declaration,
+      $.enum_declaration,
+      $.trait_declaration,
+      $.impl_declaration,
       $.const_declaration,
       $.assembly_item,
       $.target_conditional,
@@ -264,33 +268,70 @@ module.exports = grammar({
       ),
     ),
 
-    type_parameters: ($) => seq('<', commaSep1($.identifier), '>'),
+    // `<T, U: Ord + Eq, Rhs = Self>`: bounds after a function's, an impl's or
+    // a trait's name, defaults on a trait's (parser/declarations.sn). Bounds
+    // and defaults are named types (paths with arguments).
+    type_parameters: ($) => seq('<', commaSep1($.type_parameter), '>'),
+
+    type_parameter: ($) => seq(
+      field('name', $.identifier),
+      optional(seq(':', field('bounds', $.trait_bounds))),
+      optional(seq('=', field('default', $.named_type))),
+    ),
+
+    trait_bounds: ($) => prec.right(seq($.named_type, repeat(seq('+', $.named_type)))),
+
+    // `where` clauses (contextual `where`/`حيث`) are left to error recovery:
+    // as a rule after a signature they multiply the parse states past what
+    // tree-sitter generates in memory.
 
     parameters: ($) => seq('(', commaSep($.parameter), ')'),
 
+    // `القالب: نص, الوسائط: متجه قيمة_تنسيق = []`: a default argument.
     parameter: ($) => seq(
       optional(field('comptime', kw('COMPTIME'))),
       field('name', $.identifier),
       ':',
-      field('type', $._type),
+      field('type', $._annotation_type),
+      optional(seq('=', field('default', $._expression))),
     ),
 
     // ── Types ─────────────────────────────────────────────────────────────
+    // `type NAME = TYPE;`: an alias (or `= opaque`). Records and enums have
+    // their own declarations (parser/declarations.sn حلل_عنصر_بنية/تعداد).
     type_declaration: ($) => seq(
       ...prefix($),
       kw('TYPE'),
       field('name', $.identifier),
       optional(field('type_parameters', $.type_parameters)),
       '=',
-      field('value', choice($.record_type, $.enum_type, $._type)),
+      field('value', $._annotation_type),
       ';',
+    ),
+
+    // `struct NAME<T> { field: T, ... }` (`بنية`)
+    struct_declaration: ($) => seq(
+      ...prefix($),
+      kw('STRUCT'),
+      field('name', $.identifier),
+      optional(field('type_parameters', $.type_parameters)),
+      field('body', $.record_type),
     ),
 
     record_type: ($) => seq('{', repeat(seq($.field_declaration, optional(comma()))), '}'),
 
-    field_declaration: ($) => seq(field('name', $.identifier), ':', field('type', $._type)),
+    field_declaration: ($) => seq(field('name', $.identifier), ':', field('type', $._annotation_type)),
 
-    enum_type: ($) => repeat1(seq('|', $.enum_variant)),
+    // `enum NAME<T> { A, B of T, }` (`تعداد`)
+    enum_declaration: ($) => seq(
+      ...prefix($),
+      kw('ENUM'),
+      field('name', $.identifier),
+      optional(field('type_parameters', $.type_parameters)),
+      field('body', $.enum_type),
+    ),
+
+    enum_type: ($) => seq('{', commaSep($.enum_variant), '}'),
 
     enum_variant: ($) => seq(
       field('name', $._contextual_name),
@@ -298,6 +339,58 @@ module.exports = grammar({
         kw('OF'),
         field('payload', choice(alias(prec(1, seq('(', commaSep1($._type), ')')), $.payload_list), $._type)),
       )),
+    ),
+
+    // `[unsafe] [auto] trait NAME<T>: Super + Other { members }`
+    trait_declaration: ($) => seq(
+      ...prefix($),
+      optional(field('unsafe', kw('UNSAFE'))),
+      optional(field('auto', alias(ctx('auto', 'تلقائية'), $.auto_keyword))),
+      kw('TRAIT'),
+      field('name', $.identifier),
+      optional(field('type_parameters', $.type_parameters)),
+      optional(seq(':', field('supertraits', $.trait_bounds))),
+      field('body', $.trait_body),
+    ),
+
+    trait_body: ($) => seq('{', repeat(choice($.associated_type, $.method_declaration)), '}'),
+
+    // `impl<T> TRAIT for TYPE { members }` or `impl TYPE { methods }`
+    impl_declaration: ($) => seq(
+      repeat($.attribute),
+      optional(field('unsafe', kw('UNSAFE'))),
+      kw('IMPL'),
+      optional(field('type_parameters', $.type_parameters)),
+      choice(
+        seq(field('trait', $.named_type), kw('FOR'), field('type', $._type)),
+        field('type', $.named_type),
+      ),
+      field('body', $.impl_body),
+    ),
+
+    impl_body: ($) => seq('{', repeat(choice($.associated_type, $.method_declaration)), '}'),
+
+    // `type Item;` / `type Item: Bound;` in a trait, `type Item = T;` in an impl.
+    associated_type: ($) => seq(
+      kw('TYPE'),
+      field('name', $.identifier),
+      optional(seq(':', field('bounds', $.trait_bounds))),
+      optional(seq('=', field('value', $._type))),
+      ';',
+    ),
+
+    // A trait's or an impl's method: a body, or `;` in a trait.
+    method_declaration: ($) => seq(
+      repeat($.attribute),
+      optional($.visibility),
+      kw('FUNCTION_DEF'),
+      field('name', $.identifier),
+      optional(field('type_parameters', $.type_parameters)),
+      optional(seq(kw('ALIAS'), commaSep1(field('alias', $.identifier)))),
+      field('parameters', $.parameters),
+      ':',
+      field('result', $._type),
+      choice(field('body', $.block), ';'),
     ),
 
     const_declaration: ($) => seq(
@@ -341,7 +434,11 @@ module.exports = grammar({
       $.vector_type,
       $.option_type,
       $.result_type,
+      $.dyn_type,
     ),
+
+    // `dyn Trait` (`ديناميكي`).
+    dyn_type: ($) => prec.right(seq(kw('DYN'), $.named_type)),
 
     primitive_type: ($) => choice(...PRIMITIVE_TOKENS.map(kw)),
 
@@ -353,6 +450,17 @@ module.exports = grammar({
     // `>>` never closes two lists: inside type arguments only `>` is valid,
     // so the context-aware lexer splits `<a<b>>` as the compiler does.
     type_arguments: ($) => seq('<', commaSep($._type), '>'),
+
+    // A type written as an annotation (a field's, a parameter's, a `let`'s,
+    // an alias's):
+    // there a closure type can carry trait bounds, `دالة(&م): عدد + إرسال`.
+    // Inside an expression (`مثل`) a `+` stays addition.
+    _annotation_type: ($) => choice($._type, $.bounded_function_type),
+
+    bounded_function_type: ($) => seq(
+      $.function_type,
+      repeat1(seq('+', field('bound', $.named_type))),
+    ),
 
     function_type: ($) => prec.right(seq(
       kw('FUNCTION_TYPE'),
@@ -401,7 +509,7 @@ module.exports = grammar({
       kw('LET'),
       field('name', $.identifier),
       ':',
-      field('type', $._type),
+      field('type', $._annotation_type),
       optional(seq('=', field('value', $._expression))),
       ';',
     ),

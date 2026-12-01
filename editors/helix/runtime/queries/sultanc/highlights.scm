@@ -10,17 +10,17 @@
   "~" "<<" ">>" ">>>" ":=" "=" "->" "?" "؟"
 ] @operator
 
-["type" "نوع"] @keyword.storage.type
+["type" "نوع" "struct" "بنية" "enum" "تعداد" "trait" "سمة" "impl" "نفذ" "dyn" "ديناميكي"] @keyword.storage.type
 
 ["return" "أرجع"] @keyword.control.return
 
-["while" "طالما" "for" "لكل" "break" "اخرج_من_حلقة" "continue" "تابع_حلقة"] @keyword.control.repeat
+["while" "طالما" "for" "لكل" "break" "اخرج" "continue" "استمر"] @keyword.control.repeat
 
 ["of" "بنوع" "as" "مثل" "slice" "شريحة" "box" "صندوق"] @keyword.operator
 
-["comptime" "وقت_الترجمة" "extern" "خارجي" "unsafe" "غير_آمن" "mutable" "متغير" "public" "عام"] @keyword.storage.modifier
+["comptime" "ترجمة" "extern" "خارجي" "unsafe" "خطر" "mutable" "متغير" "public" "عام"] @keyword.storage.modifier
 
-["from" "من" "import" "استورد" "module" "وحدة"] @keyword.control.import
+["from" "من" "import" "استورد" "module" "وحدة_نمطية"] @keyword.control.import
 
 ["fn" "دالة" "def" "عرف"] @keyword.function
 
@@ -45,6 +45,10 @@
 
 (call_expression function: (identifier) @function)
 
+(method_declaration alias: (identifier) @function)
+
+(method_declaration name: (identifier) @function)
+
 (function_declaration alias: (identifier) @function)
 
 ; ── Functions ───────────────────────────────────────────────────────────
@@ -54,9 +58,19 @@
 
 (enum_variant name: (identifier) @constructor)
 
+(auto_keyword) @keyword.storage.modifier
+
+(associated_type name: (identifier) @type)
+
+(trait_declaration name: (identifier) @type)
+
+(enum_declaration name: (identifier) @type)
+
+(struct_declaration name: (identifier) @type)
+
 (type_declaration name: (identifier) @type)
 
-(type_parameters (identifier) @type)
+(type_parameter name: (identifier) @type)
 
 (named_type name: (path (identifier) @type .))
 

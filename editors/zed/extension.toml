@@ -4,16 +4,16 @@ description = "SultanC language support: tree-sitter syntax (Arabic and English)
 version = "0.1.2"
 schema_version = 1
 authors = ["Madyan Al-hajebi"]
-repository = "https://github.com/sultanc-lang/sultanc-language-support"
+repository = "https://github.com/sultan-language/sultanc-language-support"
 
 [grammars.sultanc]
 # Zed fetches this repository at `rev` and builds the grammar in `path`.
 # For a local dev install, file:// works:
 #   repository = "file:///absolute/path/to/sultanc-language-support"
-repository = "https://github.com/sultanc-lang/sultanc-language-support"
+repository = "https://github.com/sultan-language/sultanc-language-support"
 rev = "REPLACE_WITH_COMMIT"
 path = "tree-sitter-sultanc"
 
 [language_servers.sultanc-analyzer]
-name = "SultanC LSP"
+name = "SultanC Analyzer"
 languages = ["SultanC"]

@@ -110,11 +110,19 @@
         "named": true
       },
       {
+        "type": "enum_declaration",
+        "named": true
+      },
+      {
         "type": "from_import_declaration",
         "named": true
       },
       {
         "type": "function_declaration",
+        "named": true
+      },
+      {
+        "type": "impl_declaration",
         "named": true
       },
       {
@@ -126,7 +134,15 @@
         "named": true
       },
       {
+        "type": "struct_declaration",
+        "named": true
+      },
+      {
         "type": "target_conditional",
+        "named": true
+      },
+      {
+        "type": "trait_declaration",
         "named": true
       },
       {
@@ -237,6 +253,10 @@
     "subtypes": [
       {
         "type": "box_type",
+        "named": true
+      },
+      {
+        "type": "dyn_type",
         "named": true
       },
       {
@@ -421,6 +441,42 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "associated_type",
+    "named": true,
+    "fields": {
+      "bounds": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "trait_bounds",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_type",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -612,6 +668,32 @@
     "type": "boolean",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "bounded_function_type",
+    "named": true,
+    "fields": {
+      "bound": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "named_type",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "function_type",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "box_expression",
@@ -936,6 +1018,21 @@
     "fields": {}
   },
   {
+    "type": "dyn_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "named_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "else_clause",
     "named": true,
     "fields": {},
@@ -955,12 +1052,62 @@
     }
   },
   {
+    "type": "enum_declaration",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "enum_type",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "visibility",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "enum_type",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "enum_variant",
@@ -1034,6 +1181,10 @@
         "types": [
           {
             "type": "_type",
+            "named": true
+          },
+          {
+            "type": "bounded_function_type",
             "named": true
           }
         ]
@@ -1405,6 +1556,95 @@
     }
   },
   {
+    "type": "impl_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "associated_type",
+          "named": true
+        },
+        {
+          "type": "method_declaration",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "impl_declaration",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "impl_body",
+            "named": true
+          }
+        ]
+      },
+      "trait": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "named_type",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_type",
+            "named": true
+          }
+        ]
+      },
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
+            "named": true
+          }
+        ]
+      },
+      "unsafe": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "unsafe",
+            "named": false
+          },
+          {
+            "type": "خطر",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "import_declaration",
     "named": true,
     "fields": {
@@ -1510,6 +1750,10 @@
           {
             "type": "_type",
             "named": true
+          },
+          {
+            "type": "bounded_function_type",
+            "named": true
           }
         ]
       },
@@ -1607,6 +1851,86 @@
       "types": [
         {
           "type": "match_arm",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "method_declaration",
+    "named": true,
+    "fields": {
+      "alias": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "parameters",
+            "named": true
+          }
+        ]
+      },
+      "result": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_type",
+            "named": true
+          }
+        ]
+      },
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "visibility",
           "named": true
         }
       ]
@@ -1792,8 +2116,18 @@
             "named": false
           },
           {
-            "type": "وقت_الترجمة",
+            "type": "ترجمة",
             "named": false
+          }
+        ]
+      },
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
           }
         ]
       },
@@ -1813,6 +2147,10 @@
         "types": [
           {
             "type": "_type",
+            "named": true
+          },
+          {
+            "type": "bounded_function_type",
             "named": true
           }
         ]
@@ -2093,6 +2431,56 @@
     }
   },
   {
+    "type": "struct_declaration",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "record_type",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "visibility",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "target_conditional",
     "named": true,
     "fields": {
@@ -2130,6 +2518,124 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "trait_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "associated_type",
+          "named": true
+        },
+        {
+          "type": "method_declaration",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "trait_bounds",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "named_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "trait_declaration",
+    "named": true,
+    "fields": {
+      "auto": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "auto_keyword",
+            "named": true
+          }
+        ]
+      },
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "trait_body",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "supertraits": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "trait_bounds",
+            "named": true
+          }
+        ]
+      },
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
+            "named": true
+          }
+        ]
+      },
+      "unsafe": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "unsafe",
+            "named": false
+          },
+          {
+            "type": "خطر",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "visibility",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2240,11 +2746,7 @@
             "named": true
           },
           {
-            "type": "enum_type",
-            "named": true
-          },
-          {
-            "type": "record_type",
+            "type": "bounded_function_type",
             "named": true
           }
         ]
@@ -2266,6 +2768,42 @@
     }
   },
   {
+    "type": "type_parameter",
+    "named": true,
+    "fields": {
+      "bounds": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "trait_bounds",
+            "named": true
+          }
+        ]
+      },
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "named_type",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "type_parameters",
     "named": true,
     "fields": {},
@@ -2274,7 +2812,7 @@
       "required": true,
       "types": [
         {
-          "type": "identifier",
+          "type": "type_parameter",
           "named": true
         }
       ]
@@ -2556,6 +3094,10 @@
     "named": false
   },
   {
+    "type": "auto_keyword",
+    "named": true
+  },
+  {
     "type": "bool",
     "named": false
   },
@@ -2589,7 +3131,15 @@
     "named": false
   },
   {
+    "type": "dyn",
+    "named": false
+  },
+  {
     "type": "else",
+    "named": false
+  },
+  {
+    "type": "enum",
     "named": false
   },
   {
@@ -2617,6 +3167,10 @@
     "named": true
   },
   {
+    "type": "float",
+    "named": false
+  },
+  {
     "type": "fn",
     "named": false
   },
@@ -2626,6 +3180,10 @@
   },
   {
     "type": "from",
+    "named": false
+  },
+  {
+    "type": "i128",
     "named": false
   },
   {
@@ -2650,6 +3208,10 @@
   },
   {
     "type": "if",
+    "named": false
+  },
+  {
+    "type": "impl",
     "named": false
   },
   {
@@ -2709,6 +3271,14 @@
     "named": false
   },
   {
+    "type": "struct",
+    "named": false
+  },
+  {
+    "type": "trait",
+    "named": false
+  },
+  {
     "type": "true",
     "named": false
   },
@@ -2719,6 +3289,10 @@
   {
     "type": "type_constructor",
     "named": true
+  },
+  {
+    "type": "u128",
+    "named": false
   },
   {
     "type": "u16",
@@ -2745,11 +3319,11 @@
     "named": false
   },
   {
-    "type": "unsafe",
+    "type": "unit",
     "named": false
   },
   {
-    "type": "void",
+    "type": "unsafe",
     "named": false
   },
   {
@@ -2805,7 +3379,11 @@
     "named": false
   },
   {
-    "type": "اخرج_من_حلقة",
+    "type": "اخرج",
+    "named": false
+  },
+  {
+    "type": "استمر",
     "named": false
   },
   {
@@ -2817,11 +3395,19 @@
     "named": false
   },
   {
-    "type": "تابع_حلقة",
+    "type": "بنية",
     "named": false
   },
   {
     "type": "تجميع",
+    "named": false
+  },
+  {
+    "type": "ترجمة",
+    "named": false
+  },
+  {
+    "type": "تعداد",
     "named": false
   },
   {
@@ -2837,11 +3423,27 @@
     "named": false
   },
   {
+    "type": "خطر",
+    "named": false
+  },
+  {
     "type": "دالة",
     "named": false
   },
   {
+    "type": "ديناميكي",
+    "named": false
+  },
+  {
+    "type": "سمة",
+    "named": false
+  },
+  {
     "type": "شريحة",
+    "named": false
+  },
+  {
+    "type": "ص128",
     "named": false
   },
   {
@@ -2866,6 +3468,10 @@
   },
   {
     "type": "صواب",
+    "named": false
+  },
+  {
+    "type": "ط128",
     "named": false
   },
   {
@@ -2905,6 +3511,10 @@
     "named": false
   },
   {
+    "type": "عائم",
+    "named": false
+  },
+  {
     "type": "عام",
     "named": false
   },
@@ -2914,14 +3524,6 @@
   },
   {
     "type": "عرف",
-    "named": false
-  },
-  {
-    "type": "غير_آمن",
-    "named": false
-  },
-  {
-    "type": "غير_معرف",
     "named": false
   },
   {
@@ -2945,6 +3547,10 @@
     "named": false
   },
   {
+    "type": "مجهول",
+    "named": false
+  },
+  {
     "type": "مرادف",
     "named": false
   },
@@ -2965,6 +3571,10 @@
     "named": false
   },
   {
+    "type": "نفذ",
+    "named": false
+  },
+  {
     "type": "نوع",
     "named": false
   },
@@ -2973,11 +3583,7 @@
     "named": false
   },
   {
-    "type": "وحدة",
-    "named": false
-  },
-  {
-    "type": "وقت_الترجمة",
+    "type": "وحدة_نمطية",
     "named": false
   }
 ]

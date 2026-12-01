@@ -63,7 +63,8 @@ def identity<T> alias same, هو(value: T): T { return value; }
   (function_declaration
     (identifier)
     (type_parameters
-      (identifier))
+      (type_parameter
+        (identifier)))
     (identifier)
     (identifier)
     (parameters
@@ -109,12 +110,12 @@ extern "libc" def write_bytes(fd: int, data: *u8, n: uint): int = "write";
 Record type
 ============================================================
 
-type Point = { x: int, y: int };
+struct Point { x: int, y: int }
 
 ------------------------------------------------------------
 
 (source_file
-  (type_declaration
+  (struct_declaration
     (identifier)
     (record_type
       (field_declaration
@@ -128,16 +129,16 @@ type Point = { x: int, y: int };
 Enum type with payloads
 ============================================================
 
-نوع شكل =
-    | دائرة بنوع عدد
-    | مستطيل بنوع (عدد, عدد)
-    | نقطة
-;
+تعداد شكل {
+    دائرة بنوع عدد,
+    مستطيل بنوع (عدد, عدد),
+    نقطة,
+}
 
 ------------------------------------------------------------
 
 (source_file
-  (type_declaration
+  (enum_declaration
     (identifier)
     (enum_type
       (enum_variant
@@ -191,7 +192,7 @@ Attribute
 ============================================================
 
 @test
-def check(): void { }
+def check(): unit { }
 
 ------------------------------------------------------------
 
@@ -238,3 +239,276 @@ if (os == linux) {
         (block
           (return_statement
             (string)))))))
+
+============================================================
+Struct and enum with type parameters and bounds
+============================================================
+
+عام بنية زوج<ق> { الأول: ق, الثاني: ق }
+public enum Maybe<T: Clone + Eq> { None, Some of T }
+
+------------------------------------------------------------
+
+(source_file
+  (struct_declaration
+    (visibility)
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)))
+    (record_type
+      (field_declaration
+        (identifier)
+        (named_type
+          (path
+            (identifier))))
+      (field_declaration
+        (identifier)
+        (named_type
+          (path
+            (identifier))))))
+  (enum_declaration
+    (visibility)
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)
+        (trait_bounds
+          (named_type
+            (path
+              (identifier)))
+          (named_type
+            (path
+              (identifier))))))
+    (enum_type
+      (enum_variant
+        (identifier))
+      (enum_variant
+        (identifier)
+        (named_type
+          (path
+            (identifier)))))))
+
+============================================================
+Trait with supertraits, associated type and default method
+============================================================
+
+عام سمة زائد<الأيمن = الذات>: استنساخ {
+    نوع الناتج;
+    عرف زد(هذا: &الذات، الآخر: &الأيمن): الذات.الناتج;
+    عرف ضعف(هذا: &الذات): عدد { أرجع 2; }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (trait_declaration
+    (visibility)
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)
+        (named_type
+          (path
+            (identifier)))))
+    (trait_bounds
+      (named_type
+        (path
+          (identifier))))
+    (trait_body
+      (associated_type
+        (identifier))
+      (method_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (reference_type
+              (named_type
+                (path
+                  (identifier)))))
+          (parameter
+            (identifier)
+            (reference_type
+              (named_type
+                (path
+                  (identifier))))))
+        (named_type
+          (path
+            (identifier)
+            (identifier))))
+      (method_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (reference_type
+              (named_type
+                (path
+                  (identifier))))))
+        (primitive_type)
+        (block
+          (return_statement
+            (integer)))))))
+
+============================================================
+Trait impl, inherent impl and dyn
+============================================================
+
+نفذ<م: مكرر> قابل_للتكرار لكل م {
+    نوع المكرر = م;
+    عرف إلى_مكرر(هذا: الذات): م { أرجع هذا; }
+}
+impl Rectangle {
+    def area(self: &Self): int { return self.width * self.height; }
+}
+def show(s: &dyn Shape): unit { }
+
+------------------------------------------------------------
+
+(source_file
+  (impl_declaration
+    (type_parameters
+      (type_parameter
+        (identifier)
+        (trait_bounds
+          (named_type
+            (path
+              (identifier))))))
+    (named_type
+      (path
+        (identifier)))
+    (named_type
+      (path
+        (identifier)))
+    (impl_body
+      (associated_type
+        (identifier)
+        (named_type
+          (path
+            (identifier))))
+      (method_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (named_type
+              (path
+                (identifier)))))
+        (named_type
+          (path
+            (identifier)))
+        (block
+          (return_statement
+            (identifier))))))
+  (impl_declaration
+    (named_type
+      (path
+        (identifier)))
+    (impl_body
+      (method_declaration
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (reference_type
+              (named_type
+                (path
+                  (identifier))))))
+        (primitive_type)
+        (block
+          (return_statement
+            (binary_expression
+              (field_expression
+                (identifier)
+                (identifier))
+              (field_expression
+                (identifier)
+                (identifier))))))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (reference_type
+          (dyn_type
+            (named_type
+              (path
+                (identifier)))))))
+    (primitive_type)
+    (block)))
+
+============================================================
+Closure types with trait bounds
+============================================================
+
+بنية خريطة<م> { المقارنة: دالة(&م, &م): عدد + إرسال + تزامن }
+نوع معالج = دالة(طلب): استجابة + إرسال;
+def run(f: fn(): unit + Send): unit { let g: fn(): int + Send + Sync = f; }
+
+------------------------------------------------------------
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)))
+    (record_type
+      (field_declaration
+        (identifier)
+        (bounded_function_type
+          (function_type
+            (reference_type
+              (named_type
+                (path
+                  (identifier))))
+            (reference_type
+              (named_type
+                (path
+                  (identifier))))
+            (primitive_type))
+          (named_type
+            (path
+              (identifier)))
+          (named_type
+            (path
+              (identifier)))))))
+  (type_declaration
+    (identifier)
+    (bounded_function_type
+      (function_type
+        (named_type
+          (path
+            (identifier)))
+        (named_type
+          (path
+            (identifier))))
+      (named_type
+        (path
+          (identifier)))))
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (bounded_function_type
+          (function_type
+            (primitive_type))
+          (named_type
+            (path
+              (identifier))))))
+    (primitive_type)
+    (block
+      (let_statement
+        (identifier)
+        (bounded_function_type
+          (function_type
+            (primitive_type))
+          (named_type
+            (path
+              (identifier)))
+          (named_type
+            (path
+              (identifier))))
+        (identifier)))))

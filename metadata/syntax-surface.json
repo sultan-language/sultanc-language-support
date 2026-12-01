@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedFrom": {
     "tokenRegistry": "token_registry.def",
-    "tokenRegistrySha256": "625831062afaea542fd317b298da49b159fa364b2783b8baecf141b9ff36d844",
+    "tokenRegistrySha256": "0315be740a41dac012c0a124e7303c274a81996a3ae1a3f5439ba724b7b453ab",
     "identifierPolicy": "identifier_policy_registry.def",
     "identifierPolicySha256": "eec4c3d68735a00b1cc50bb2793ef4bdad45c41c29fbad894e525e00a01b4db8"
   },
@@ -121,7 +121,7 @@
     {
       "token": "COMPTIME",
       "english": "comptime",
-      "arabic": "وقت_الترجمة",
+      "arabic": "ترجمة",
       "group": "keyword",
       "lifecycle": "Active"
     },
@@ -163,7 +163,7 @@
     {
       "token": "MODULE",
       "english": "module",
-      "arabic": "وحدة",
+      "arabic": "وحدة_نمطية",
       "group": "keyword",
       "lifecycle": "Active"
     },
@@ -184,7 +184,7 @@
     {
       "token": "LIT_UNDEF",
       "english": "undefined",
-      "arabic": "غير_معرف",
+      "arabic": "مجهول",
       "group": "literal",
       "lifecycle": "Active"
     },
@@ -275,13 +275,13 @@
     {
       "token": "FLOAT",
       "english": "float",
-      "arabic": "عدد_عائم",
+      "arabic": "عائم",
       "group": "reserved",
       "lifecycle": "Future_Reserved"
     },
     {
       "token": "VOID",
-      "english": "void",
+      "english": "unit",
       "arabic": "فراغ",
       "group": "type",
       "lifecycle": "Active"
@@ -357,6 +357,20 @@
       "lifecycle": "Active"
     },
     {
+      "token": "I128",
+      "english": "i128",
+      "arabic": "ص128",
+      "group": "keyword",
+      "lifecycle": "Active"
+    },
+    {
+      "token": "U128",
+      "english": "u128",
+      "arabic": "ط128",
+      "group": "keyword",
+      "lifecycle": "Active"
+    },
+    {
       "token": "ASSEMBLY",
       "english": "asm",
       "arabic": "تجميع",
@@ -366,7 +380,7 @@
     {
       "token": "UNSAFE",
       "english": "unsafe",
-      "arabic": "غير_آمن",
+      "arabic": "خطر",
       "group": "modifier",
       "lifecycle": "Active"
     },
@@ -387,14 +401,14 @@
     {
       "token": "BREAK",
       "english": "break",
-      "arabic": "اخرج_من_حلقة",
+      "arabic": "اخرج",
       "group": "keyword",
       "lifecycle": "Active"
     },
     {
       "token": "CONTINUE",
       "english": "continue",
-      "arabic": "تابع_حلقة",
+      "arabic": "استمر",
       "group": "keyword",
       "lifecycle": "Active"
     },
@@ -403,6 +417,41 @@
       "english": "type",
       "arabic": "نوع",
       "group": "declaration",
+      "lifecycle": "Active"
+    },
+    {
+      "token": "STRUCT",
+      "english": "struct",
+      "arabic": "بنية",
+      "group": "keyword",
+      "lifecycle": "Active"
+    },
+    {
+      "token": "ENUM",
+      "english": "enum",
+      "arabic": "تعداد",
+      "group": "keyword",
+      "lifecycle": "Active"
+    },
+    {
+      "token": "TRAIT",
+      "english": "trait",
+      "arabic": "سمة",
+      "group": "keyword",
+      "lifecycle": "Active"
+    },
+    {
+      "token": "IMPL",
+      "english": "impl",
+      "arabic": "نفذ",
+      "group": "keyword",
+      "lifecycle": "Active"
+    },
+    {
+      "token": "DYN",
+      "english": "dyn",
+      "arabic": "ديناميكي",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
@@ -448,38 +497,7 @@
       "lifecycle": "Active"
     }
   ],
-  "deprecatedKeywords": [
-    {
-      "token": "WHILE",
-      "spelling": "بينما",
-      "canonical": "طالما"
-    },
-    {
-      "token": "UINT",
-      "spelling": "غير_موقع",
-      "canonical": "طبيعي"
-    },
-    {
-      "token": "U8",
-      "spelling": "غ8",
-      "canonical": "ط8"
-    },
-    {
-      "token": "U16",
-      "spelling": "غ16",
-      "canonical": "ط16"
-    },
-    {
-      "token": "U32",
-      "spelling": "غ32",
-      "canonical": "ط32"
-    },
-    {
-      "token": "U64",
-      "spelling": "غ64",
-      "canonical": "ط64"
-    }
-  ],
+  "deprecatedKeywords": [],
   "booleanLiterals": [
     {
       "english": "true",
@@ -525,12 +543,12 @@
     ],
     "modifier": [
       "mutable",
-      "غير_آمن",
       "extern",
       "public",
       "unsafe",
       "خارجي",
       "متغير",
+      "خطر",
       "عام"
     ],
     "type": [
@@ -543,7 +561,7 @@
       "bool",
       "char",
       "uint",
-      "void",
+      "unit",
       "دالة",
       "فراغ",
       "any",
@@ -586,29 +604,43 @@
       "asm"
     ],
     "keyword": [
-      "اخرج_من_حلقة",
-      "وقت_الترجمة",
-      "تابع_حلقة",
+      "وحدة_نمطية",
       "comptime",
       "continue",
+      "ديناميكي",
       "module",
+      "struct",
       "break",
-      "وحدة",
+      "trait",
+      "استمر",
+      "ترجمة",
+      "تعداد",
+      "enum",
+      "i128",
+      "impl",
+      "u128",
+      "اخرج",
+      "بنية",
+      "ص128",
+      "ط128",
+      "dyn",
       "for",
-      "لكل"
+      "سمة",
+      "لكل",
+      "نفذ"
     ],
     "literal": [
       "undefined",
-      "غير_معرف",
       "false",
+      "مجهول",
       "true",
       "صواب",
       "خطأ"
     ],
     "reserved": [
-      "عدد_عائم",
       "استخدم",
       "float",
+      "عائم",
       "use"
     ]
   },

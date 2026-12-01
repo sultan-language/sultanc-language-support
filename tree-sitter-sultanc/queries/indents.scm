@@ -3,6 +3,8 @@
   (block)
   (item_block)
   (record_type)
+  (trait_body)
+  (impl_body)
   (record_expression)
   (record_pattern)
   (vector_expression)

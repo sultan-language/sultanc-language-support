@@ -44,14 +44,21 @@
 (type_constructor) @type.builtin
 (named_type name: (path (identifier) @module))
 (named_type name: (path (identifier) @type .))
-(type_parameters (identifier) @type)
+(type_parameter name: (identifier) @type)
 (type_declaration name: (identifier) @type.definition)
+(struct_declaration name: (identifier) @type.definition)
+(enum_declaration name: (identifier) @type.definition)
+(trait_declaration name: (identifier) @type.definition)
+(associated_type name: (identifier) @type.definition)
+(auto_keyword) @keyword.modifier
 (enum_variant name: (identifier) @constructor)
 (field_declaration name: (identifier) @property)
 
 ; ── Functions ───────────────────────────────────────────────────────────
 (function_declaration name: (identifier) @function)
 (function_declaration alias: (identifier) @function)
+(method_declaration name: (identifier) @function)
+(method_declaration alias: (identifier) @function)
 (call_expression function: (identifier) @function.call)
 (call_expression function: (field_expression field: (identifier) @function.call))
 (generic_function function: (identifier) @function.call)
@@ -68,12 +75,12 @@
 ["alias" "مرادف" "let" "ليكن" "asm" "تجميع"] @keyword
 ["else" "وإلا" "if" "إذا" "match" "طابق" "with" "مع"] @keyword.conditional
 ["fn" "دالة" "def" "عرف"] @keyword.function
-["from" "من" "import" "استورد" "module" "وحدة"] @keyword.import
-["comptime" "وقت_الترجمة" "extern" "خارجي" "unsafe" "غير_آمن" "mutable" "متغير" "public" "عام"] @keyword.modifier
+["from" "من" "import" "استورد" "module" "وحدة_نمطية"] @keyword.import
+["comptime" "ترجمة" "extern" "خارجي" "unsafe" "خطر" "mutable" "متغير" "public" "عام"] @keyword.modifier
 ["of" "بنوع" "as" "مثل" "slice" "شريحة" "box" "صندوق"] @keyword.operator
-["while" "طالما" "for" "لكل" "break" "اخرج_من_حلقة" "continue" "تابع_حلقة"] @keyword.repeat
+["while" "طالما" "for" "لكل" "break" "اخرج" "continue" "استمر"] @keyword.repeat
 ["return" "أرجع"] @keyword.return
-["type" "نوع"] @keyword.type
+["type" "نوع" "struct" "بنية" "enum" "تعداد" "trait" "سمة" "impl" "نفذ" "dyn" "ديناميكي"] @keyword.type
 ; END GENERATED KEYWORDS
 
 ; ── Operators and punctuation ──────────────────────────────────────────

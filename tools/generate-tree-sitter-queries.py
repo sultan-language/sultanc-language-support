@@ -53,6 +53,11 @@ KEYWORD_CAPTURE = {
     "LET": "keyword",
     "ALIAS": "keyword",
     "TYPE": "keyword.type",
+    "STRUCT": "keyword.type",
+    "ENUM": "keyword.type",
+    "TRAIT": "keyword.type",
+    "IMPL": "keyword.type",
+    "DYN": "keyword.type",
     "ASSEMBLY": "keyword",
     "EXTERN": "keyword.modifier",
     "PUBLIC": "keyword.modifier",
@@ -140,6 +145,8 @@ HELIX_INDENTS = """; Helix indent captures.
   (block)
   (item_block)
   (record_type)
+  (trait_body)
+  (impl_body)
   (record_expression)
   (record_pattern)
   (vector_expression)

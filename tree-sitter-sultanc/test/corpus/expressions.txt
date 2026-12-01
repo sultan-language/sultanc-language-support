@@ -93,7 +93,7 @@ Propagation with Arabic question mark
 Nested generic arguments close with >>
 ============================================================
 
-def work(m: &arc<mutex<i64>>): void { }
+def work(m: &arc<mutex<i64>>): unit { }
 
 ------------------------------------------------------------
 
@@ -120,7 +120,7 @@ def work(m: &arc<mutex<i64>>): void { }
 Tuple, box, vector and record initializers
 ============================================================
 
-def f(): void {
+def f(): unit {
     let p: (int, int) = (3, 4);
     let b: box int = box 40;
     let v: vector int = [1, 2];

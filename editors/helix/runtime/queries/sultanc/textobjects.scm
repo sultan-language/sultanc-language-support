@@ -2,7 +2,11 @@
 ; nvim-treesitter-textobjects captures (Helix/Zed copies are renamed).
 (function_declaration body: (block) @function.inside) @function.around
 (closure_expression body: (_) @function.inside) @function.around
-(type_declaration value: (_) @class.inside) @class.around
+(struct_declaration body: (_) @class.inside) @class.around
+(enum_declaration body: (_) @class.inside) @class.around
+(trait_declaration body: (_) @class.inside) @class.around
+(impl_declaration body: (_) @class.inside) @class.around
+(method_declaration body: (block) @function.inside) @function.around
 (parameter) @parameter.inside
 (closure_parameter) @parameter.inside
 (arguments (_) @parameter.inside)

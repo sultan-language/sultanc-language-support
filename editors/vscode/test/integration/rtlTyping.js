@@ -19,9 +19,9 @@ const { chromium } = require('playwright');
 const PORT = 9333;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const english = `type Inner = { depth: int, label: string };
-type Outer = { inner: Inner, count: int };
-type Color = | Red | Green;
+const english = `struct Inner { depth: int, label: string }
+struct Outer { inner: Inner, count: int }
+enum Color { Red, Green }
 
 def make(): Outer { return { inner: { depth: 1, label: "a" }, count: 2 }; }
 // Area of a rectangle.
@@ -41,7 +41,7 @@ def main(): int {
 }
 `;
 
-const arabic = `نوع نقطة = { س: عدد, ص: عدد };
+const arabic = `بنية نقطة { س: عدد, ص: عدد }
 
 عرف الرئيسية(): عدد {
     ليكن ن: نقطة = { س: 1, ص: 2 };
@@ -82,7 +82,7 @@ async function main() {
     longLines.push('    return 0;', '}', '');
     fs.writeFileSync(path.join(workspace, 'long_view.sn'), longLines.join('\n'));
     fs.writeFileSync(path.join(workspace, 'match_field.sn'), [
-        'type Name = {', '    ahmad: string,', '    Ali: string', '};', '',
+        'struct Name {', '    ahmad: string,', '    Ali: string', '}', '',
         'def get_name(name: Name): int {', '    match name with', '    | "Ahmad" -> { return 1; }',
         '    | _ -> { return 0; };', '}', ''].join('\n'));
 
@@ -305,11 +305,20 @@ async function main() {
         await page.keyboard.type('let t: string = int_to', { delay: 60 });
         await page.waitForTimeout(3500);
         const beforeAccept = await viewOf(longFrame);
+        const popupBefore = await longFrame.evaluate(() => {
+            const popup = document.getElementById('lsp-completion');
+            return { hidden: popup.hidden, items: [...popup.querySelectorAll('.lsp-completion-label')].slice(0, 3).map((e) => e.textContent), line: beforeAcceptLine() };
+            function beforeAcceptLine() {
+                const editor = document.getElementById('editor');
+                const before = editor.value.slice(0, editor.selectionStart);
+                return editor.value.split('\n')[before.split('\n').length - 1];
+            }
+        });
         await page.keyboard.press('Enter');
         await page.waitForTimeout(1500);
         const afterAccept = await viewOf(longFrame);
         const longText = await textOf(longFrame);
-        if (!longText.startsWith('import std.text.number;')) failures.push('accept with import: no import added at the top');
+        if (!longText.startsWith('import std.text.number;')) failures.push(`accept with import: no import added at the top (first line ${JSON.stringify(longText.split('\n')[0])}, line ${JSON.stringify(afterAccept.lineText)}, popup before Enter ${JSON.stringify(popupBefore)})`);
         else if (afterAccept.lineText.trim() !== 'let t: string = int_to_text') failures.push(`accept with import: line ${JSON.stringify(afterAccept.lineText)}`);
         else if (afterAccept.column !== afterAccept.lineText.length) failures.push(`accept with import: caret at column ${afterAccept.column} of ${afterAccept.lineText.length}`);
         else if (Math.abs(afterAccept.caretLineOnScreen - beforeAccept.caretLineOnScreen) > 1) failures.push(`accept with import: the line moved on screen from ${beforeAccept.caretLineOnScreen} to ${afterAccept.caretLineOnScreen}`);

@@ -45,14 +45,21 @@
 (type_constructor) @type
 (named_type name: (path (identifier) @namespace))
 (named_type name: (path (identifier) @type .))
-(type_parameters (identifier) @type)
+(type_parameter name: (identifier) @type)
 (type_declaration name: (identifier) @type)
+(struct_declaration name: (identifier) @type)
+(enum_declaration name: (identifier) @type)
+(trait_declaration name: (identifier) @type)
+(associated_type name: (identifier) @type)
+(auto_keyword) @keyword
 (enum_variant name: (identifier) @constructor)
 (field_declaration name: (identifier) @property)
 
 ; ── Functions ───────────────────────────────────────────────────────────
 (function_declaration name: (identifier) @function)
 (function_declaration alias: (identifier) @function)
+(method_declaration name: (identifier) @function)
+(method_declaration alias: (identifier) @function)
 (call_expression function: (identifier) @function)
 (call_expression function: (field_expression field: (identifier) @function))
 (generic_function function: (identifier) @function)
@@ -69,12 +76,12 @@
 ["alias" "مرادف" "let" "ليكن" "asm" "تجميع"] @keyword
 ["else" "وإلا" "if" "إذا" "match" "طابق" "with" "مع"] @keyword
 ["fn" "دالة" "def" "عرف"] @keyword
-["from" "من" "import" "استورد" "module" "وحدة"] @keyword
-["comptime" "وقت_الترجمة" "extern" "خارجي" "unsafe" "غير_آمن" "mutable" "متغير" "public" "عام"] @keyword
+["from" "من" "import" "استورد" "module" "وحدة_نمطية"] @keyword
+["comptime" "ترجمة" "extern" "خارجي" "unsafe" "خطر" "mutable" "متغير" "public" "عام"] @keyword
 ["of" "بنوع" "as" "مثل" "slice" "شريحة" "box" "صندوق"] @keyword
-["while" "طالما" "for" "لكل" "break" "اخرج_من_حلقة" "continue" "تابع_حلقة"] @keyword
+["while" "طالما" "for" "لكل" "break" "اخرج" "continue" "استمر"] @keyword
 ["return" "أرجع"] @keyword
-["type" "نوع"] @keyword
+["type" "نوع" "struct" "بنية" "enum" "تعداد" "trait" "سمة" "impl" "نفذ" "dyn" "ديناميكي"] @keyword
 ; END GENERATED KEYWORDS
 
 ; ── Operators and punctuation ──────────────────────────────────────────

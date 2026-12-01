@@ -36,7 +36,7 @@ Module declarations
 
 module text { ar: نصوص };
 module float { ar: عائم, };
-وحدة ملفات = std.fs { en: files };
+وحدة_نمطية ملفات = std.fs { en: files };
 module io = std.io;
 
 ------------------------------------------------------------

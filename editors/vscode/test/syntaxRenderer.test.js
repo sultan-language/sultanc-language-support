@@ -34,11 +34,11 @@ test('renderer preserves the exact visible SultanC source', () => {
 });
 
 test('paired delimiters stay bidi-native so RTL opening and closing braces match the textarea', () => {
-    const source = 'عام نوع عقد_دلالي_بدائي = {\n    عدد_الحجج: طبيعي,\n};\n';
+    const source = 'عام بنية عقد_دلالي_بدائي {\n    عدد_الحجج: طبيعي,\n}\n';
     const html = renderer.render(source);
     assert.equal(visibleText(html), source);
     assert.match(html, /<span class="syntax-operator">\{<\/span>/);
-    assert.match(html, /<span class="syntax-operator">\}<\/span><span class="syntax-operator">;<\/span>/);
+    assert.match(html, /<span class="syntax-operator">\}<\/span>\n/);
     assert.doesNotMatch(html, /syntax-technical[^>]*>\{<\/bdi>/);
     assert.doesNotMatch(html, /syntax-technical[^>]*>\}<\/bdi>/);
 });
@@ -105,10 +105,10 @@ test('editor keeps per-line plaintext bidi plus targeted Latin isolation', () =>
 
 test('punctuation-only closing brace inherits its RTL block direction', () => {
     const source = [
-        'عام نوع تجهيز_معامل_تجميعي_ذراع = {',
+        'عام بنية تجهيز_معامل_تجميعي_ذراع {',
         '    المعرف: معرف_قيمة_مسير,',
         '    public_alias: byte_vectors_equal,',
-        '};',
+        '}',
     ].join('\n');
     const presentation = createPresentationText(source, 'rtl');
     const lines = presentation.split('\n');
@@ -124,9 +124,9 @@ test('punctuation-only closing brace inherits its RTL block direction', () => {
 
 test('punctuation-only closing brace inherits its LTR block direction', () => {
     const source = [
-        'public type Example = {',
+        'public struct Example {',
         '    الحقل: طبيعي,',
-        '};',
+        '}',
     ].join('\n');
     const presentation = createPresentationText(source, 'ltr');
     const lines = presentation.split('\n');
@@ -138,7 +138,7 @@ test('punctuation-only closing brace inherits its LTR block direction', () => {
 });
 
 test('presentation direction anchors never change source offsets or persisted text', () => {
-    const source = 'عام نوع مثال = {\n    قيمة: طبيعي,\n};';
+    const source = 'عام بنية مثال {\n    قيمة: طبيعي,\n}';
     const presentation = createPresentationText(source, 'rtl');
 
     for (let offset = 0; offset <= source.length; offset += 1) {

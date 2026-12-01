@@ -11,6 +11,31 @@
   ["type" "نوع"] @context
   name: (identifier) @name) @item
 
+(struct_declaration
+  (visibility)? @context
+  ["struct" "بنية"] @context
+  name: (identifier) @name) @item
+
+(enum_declaration
+  (visibility)? @context
+  ["enum" "تعداد"] @context
+  name: (identifier) @name) @item
+
+(trait_declaration
+  (visibility)? @context
+  ["trait" "سمة"] @context
+  name: (identifier) @name) @item
+
+(impl_declaration
+  ["impl" "نفذ"] @context
+  trait: (_)? @name
+  ["for" "لكل"]? @context
+  type: (_) @name) @item
+
+(method_declaration
+  ["def" "عرف"] @context
+  name: (identifier) @name) @item
+
 (enum_variant name: (identifier) @name) @item
 
 (field_declaration name: (identifier) @name) @item

@@ -9,6 +9,9 @@ The extension takes the SultanC toolchain version (it was versioned on its own, 
 - "▶︎ Run · Debug" above the program entry now comes from the server (the compiler's entry symbol), in the file's language.
 - The compiler is also found in `$SULTANC`, `~/.supax/bin/sultanc` and on `PATH`.
 
+### Changed
+- ⚠️ **wave012 language**: highlighting, snippets and the tree-sitter grammar follow the compiler's new registry: `بنية`/`struct` and `تعداد`/`enum` declarations (`بنية نقطة { س: عدد }`, `تعداد شكل { دائرة بنوع عدد, نقطة }`), `سمة`/`trait`, `نفذ`/`impl … لكل`/`for`, `ديناميكي`/`dyn`, type-parameter bounds and defaults, closure types with trait bounds (`دالة(&م): عدد + إرسال`), default arguments, `ص128`/`ط128`, and the renamed keywords (`ترجمة`, `وحدة_نمطية`, `مجهول`, `عائم`, `خطر`, `اخرج`, `استمر`; English `unit`). New snippets: `trait`/`سمة`, `impl`/`نفذ`; the record and enum snippets write the new forms. The Helix, Neovim and Zed queries outline and highlight the new declarations.
+
 ### Fixed
 - **Accepting a completion no longer moves the view or the caret.** The RTL editor applies the item itself, as it does typing: the caret lands right after the inserted text, and an import added at the top shifts the view by its line, so the line being edited stays where it is on screen.
 - The view scrolls only when the caret leaves it (it used to jump so the line sat a third down after every accept); jumps to a definition still center the target.
