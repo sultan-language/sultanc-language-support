@@ -29,7 +29,7 @@ function readEditorSettings(document) {
             'fontFamily',
             '"IBM Plex Sans Arabic", "SF Arabic", "Noto Sans Arabic", var(--vscode-editor-font-family), "Geeza Pro", sans-serif'
         ),
-        palette: config.get('palette', 'nvim'),
+        palette: config.get('palette', 'catppuccin'),
         showLineNumbers: config.get('showLineNumbers', true),
         insertSpaces: editor.get('insertSpaces', true),
         tabSize,

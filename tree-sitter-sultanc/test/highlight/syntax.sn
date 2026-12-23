@@ -33,10 +33,10 @@ def longest<'a, T: Ord>(x alias س: &'a T): &'a T where T: Eq {
 //                  ^ keyword
 //                          ^ keyword
     let o: option int = option.some(1);
-//                      ^ type.builtin
-//                             ^ constructor
+//                      ^ variable
+//                             ^ function.call
     return some(self.type);
-//         ^ constructor
-//              ^ variable.builtin
+//         ^ function.call
+//              ^ variable
 //                   ^ property
 }

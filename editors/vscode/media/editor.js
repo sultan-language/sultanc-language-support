@@ -80,7 +80,7 @@
         fontScale: 1.3,
         lineHeight: 1.65,
         fontFamily: 'var(--vscode-editor-font-family)',
-        palette: 'nvim',
+        palette: 'catppuccin',
         showLineNumbers: true,
         insertSpaces: true,
         tabSize: 4,
@@ -296,7 +296,7 @@
         document.documentElement.style.setProperty('--sultanc-font-size', `${baseFontSize * settings.fontScale}px`);
         document.documentElement.style.setProperty('--sultanc-line-height', String(settings.lineHeight));
         document.documentElement.style.setProperty('--sultanc-font-family', settings.fontFamily);
-        document.body.dataset.palette = settings.palette === 'vscode' ? 'vscode' : 'nvim';
+        document.body.dataset.palette = settings.palette === 'vscode' ? 'vscode' : 'catppuccin';
         shell.dataset.lineNumbers = settings.showLineNumbers ? 'true' : 'false';
         editor.style.tabSize = String(settings.tabSize);
         highlight.style.tabSize = String(settings.tabSize);

@@ -324,11 +324,11 @@
         "sultanc.editor.palette": {
           "type": "string",
           "enum": [
-            "nvim",
+            "catppuccin",
             "vscode"
           ],
-          "default": "nvim",
-          "description": "RTL editor: syntax palette."
+          "default": "catppuccin",
+          "description": "RTL editor: the colours of the Catppuccin theme (Macchiato, or Latte in a light theme), or those of the open VS Code theme."
         },
         "sultanc.editor.showLineNumbers": {
           "type": "boolean",
@@ -370,7 +370,7 @@
     },
     "configurationDefaults": {
       "[sultanc]": {
-        "editor.semanticHighlighting.enabled": true,
+        "editor.semanticHighlighting.enabled": false,
         "editor.unicodeHighlight.ambiguousCharacters": false,
         "editor.unicodeHighlight.invisibleCharacters": false,
         "editor.tabSize": 4,

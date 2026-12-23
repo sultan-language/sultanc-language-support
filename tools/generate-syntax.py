@@ -29,26 +29,30 @@ START_SCALAR_RE = re.compile(r'SULTANC__IDENTIFIER_START_SCALAR__\(0x([0-9A-Fa-f
 REST_RANGE_RE = re.compile(r'SULTANC__IDENTIFIER_REST_RANGE__\(0x([0-9A-Fa-f]+),\s*0x([0-9A-Fa-f]+)\)')
 REST_SCALAR_RE = re.compile(r'SULTANC__IDENTIFIER_REST_SCALAR__\(0x([0-9A-Fa-f]+)\)')
 
-# Editor-only semantic presentation groups. Spellings still come exclusively
-# from token_registry.def. Every Active keyword belongs to one of them: a new
-# compiler keyword stops the generator until it is classified here.
+# Editor-only presentation groups. Spellings still come exclusively from
+# token_registry.def. Every Active keyword belongs to one group: a new compiler
+# keyword stops the generator until it is classified here.
 GROUPS = {
     "control": {"IF", "ELSE", "RETURN", "WHILE", "FOR", "BREAK", "CONTINUE", "MATCH", "WITH"},
-    "declaration": {"FUNCTION_DEF", "LET", "TYPE", "ALIAS", "STRUCT", "ENUM", "TRAIT", "IMPL"},
-    "module": {"FROM", "IMPORT", "MODULE"},
-    "modifier": {"EXTERN", "UNSAFE", "MUTABLE", "PUBLIC", "COMPTIME", "DYN"},
-    "type": {
-        "FUNCTION_TYPE", "ANY", "BOOL", "STRING", "STR", "CHAR", "INT", "UINT", "VOID",
-        "I8", "I16", "I32", "I64", "I128", "U8", "U16", "U32", "U64", "U128", "F32", "F64",
-        "SLICE_OPERATOR", "BOX_OPERATOR",
+    "storage": {"LET", "TYPE", "ALIAS", "STRUCT", "ENUM", "TRAIT", "MODULE", "EXTERN"},
+    "functionKeyword": {"FUNCTION_DEF", "FUNCTION_TYPE"},
+    "modifier": {"MUTABLE"},
+    "keyword": {"FROM", "IMPORT", "IMPL", "UNSAFE", "PUBLIC", "COMPTIME", "DYN", "OF", "AS"},
+    "numericType": {
+        "INT", "UINT", "I8", "I16", "I32", "I64", "I128", "U8", "U16", "U32", "U64", "U128", "F32", "F64",
     },
-    "wordOperator": {"OF", "AS"},
+    "type": {"ANY", "BOOL", "STRING", "STR", "CHAR", "VOID", "SLICE_OPERATOR", "BOX_OPERATOR"},
     "literal": {"LIT_UNDEF"},
 }
 # Lexed as Active but rejected everywhere by the parser (parser/statements.sn,
 # parser/declarations.sn: SultanC has no inline assembly), so it is shown as
 # the reserved words are.
 REJECTED = {"ASSEMBLY"}
+# Catppuccin colours these only by the second scope: the token has both.
+MODULE_NAME = "entity.name.namespace.sultanc entity.name.module.rust"
+ANGLE = "punctuation.brackets.angle.sultanc punctuation.brackets.angle.rust"
+PARAMETER = "meta.function.definition.rust variable.other.parameter.sultanc variable.other.rust"
+METAVARIABLE = "variable.other.metavariable.name.sultanc variable.other.metavariable.name.rust"
 DECLARATION_NAME_KIND = {
     "FUNCTION_DEF": "function", "LET": "variable",
     "TYPE": "type", "ALIAS": "type", "STRUCT": "type", "ENUM": "type", "TRAIT": "type",
@@ -186,8 +190,8 @@ def parse_registry(root: Path, path: Path, types_path: Path, policy: dict) -> di
         raise SystemExit(f"registry references unknown token(s): {missing}")
 
     groups = {name: [] for name in (
-        "control", "declaration", "module", "modifier", "type", "wordOperator",
-        "literal", "reserved",
+        "control", "storage", "functionKeyword", "modifier", "keyword", "numericType",
+        "type", "literal", "reserved",
     )}
     keyword_entries: list[dict] = []
     declaration_names: dict[str, str] = {}
@@ -327,6 +331,18 @@ def generate_grammar(surface: dict) -> dict:
             "captures": {"1": {"name": keyword_scope}, "2": {"name": name_scope}},
         }
 
+    def region(token: str, keyword_scope: str, name_scope: str, end: str, *first: str, after: str = "") -> dict:
+        """A declaration whose name is followed by types, up to `end`."""
+        captures = {"1": {"name": keyword_scope}, "2": {"name": name_scope}}
+        if after:
+            captures["3"] = {"name": "keyword.operator.sultanc"}
+        return {
+            "begin": rf"({tokens(token)})\s+({identifier}){after}",
+            "beginCaptures": captures,
+            "end": end,
+            "patterns": [{"include": rule} for rule in (*first, "#types")],
+        }
+
     digits = "[0-9](?:_?[0-9])*"
     exponent = f"[eE][+-]?{digits}"
     patterns: list[dict] = [
@@ -334,71 +350,96 @@ def generate_grammar(surface: dict) -> dict:
         {"include": "#guillemetStrings"},
         {"include": "#doubleStrings"},
         {"include": "#characters"},
-        # `'a`: tried after the character literals, as the lexer does.
-        {
-            "name": "entity.name.type.lifetime.sultanc",
-            "match": rf"(')(?:{identifier})",
-            "captures": {"1": {"name": "punctuation.definition.lifetime.sultanc"}},
-        },
-        # `@public` is the modifier; every other `@name` / `@@name` is an attribute.
-        {
-            "match": rf"(@)\s*({tokens('PUBLIC')})",
-            "captures": {
-                "1": {"name": "punctuation.definition.attribute.sultanc"},
-                "2": {"name": "storage.modifier.sultanc"},
-            },
-        },
-        {
-            "match": rf"(@@?)\s*({identifier}(?:\s*\.\s*{identifier})*)",
-            "captures": {
-                "1": {"name": "punctuation.definition.attribute.sultanc"},
-                "2": {"name": "entity.other.attribute-name.sultanc"},
-            },
-        },
+        {"include": "#lifetimes"},
+        {"include": "#attributes"},
         # Macros: `$name: kind`, `$name`, `macro NAME {`, `name!(...)`, `quote {`.
         {
-            "match": rf"(\$)({identifier})\s*(:)\s*({words(s for kind in surface['fragmentKinds'] for s in (kind['english'], kind['arabic']))})",
+            "match": rf"(\${identifier})\s*(:)\s*({words(s for kind in surface['fragmentKinds'] for s in (kind['english'], kind['arabic']))})",
             "captures": {
-                "1": {"name": "punctuation.definition.metavariable.sultanc"},
-                "2": {"name": "variable.other.metavariable.sultanc"},
-                "3": {"name": "keyword.operator.sultanc"},
-                "4": {"name": "storage.type.fragment.sultanc"},
+                "1": {"name": METAVARIABLE},
+                "2": {"name": "keyword.operator.sultanc"},
+                "3": {"name": "variable.other.metavariable.specifier.sultanc"},
             },
         },
         {
-            "name": "variable.other.metavariable.sultanc",
-            "match": rf"(\$)(?:{identifier})",
-            "captures": {"1": {"name": "punctuation.definition.metavariable.sultanc"}},
+            "name": METAVARIABLE,
+            "match": rf"\${identifier}",
         },
         {
             "match": rf"({contextual('MACRO')})\s+({name})(?=\s*\{{)",
-            "captures": {"1": {"name": "storage.type.macro.sultanc"}, "2": {"name": "entity.name.function.macro.sultanc"}},
+            "captures": {"1": {"name": "keyword.other.macro.sultanc"}, "2": {"name": "entity.name.function.macro.sultanc"}},
         },
         {
             "match": rf"({name})\s*(!)(?=\s*[(\[{{])",
             "captures": {"1": {"name": "entity.name.function.macro.sultanc"}, "2": {"name": "entity.name.function.macro.sultanc"}},
         },
-        {"name": "keyword.other.quote.sultanc", "match": rf"{contextual('QUOTE')}(?=\s*\{{)"},
+        {"name": "keyword.other.sultanc", "match": rf"{contextual('QUOTE')}(?=\s*\{{)"},
+        # `from a.b import c;`: the modules, then the names taken from them.
+        {
+            "begin": tokens("FROM"),
+            "beginCaptures": {"0": {"name": "keyword.other.sultanc"}},
+            "end": rf"(?={tokens('IMPORT')}|;)",
+            "patterns": [{"name": "entity.name.namespace.sultanc", "match": identifier}, {"include": "#operators"}],
+        },
+        {
+            "begin": tokens("IMPORT"),
+            "beginCaptures": {"0": {"name": "keyword.other.sultanc"}},
+            "end": "(?=;)",
+            "patterns": [
+                {"include": "#comments"},
+                {"include": "#guillemetStrings"},
+                {"include": "#doubleStrings"},
+                {"name": "keyword.other.sultanc", "match": tokens("AS")},
+                {"name": "entity.name.namespace.sultanc", "match": rf"{identifier}(?=\s*\.)"},
+                {"name": "entity.name.type.sultanc", "match": identifier},
+                {"include": "#operators"},
+            ],
+        },
+        # `module NAME { ar: NAME };`: the module's name in each language.
+        {
+            "begin": rf"({tokens('MODULE')})\s+({identifier})",
+            "beginCaptures": {"1": {"name": "storage.type.sultanc"}, "2": {"name": MODULE_NAME}},
+            "end": "(?=;)",
+            "patterns": [
+                {"include": "#comments"},
+                {"name": "variable.other.sultanc", "match": rf"{identifier}(?=\s*:)"},
+                {"name": MODULE_NAME, "match": identifier},
+                {"include": "#operators"},
+            ],
+        },
         # After one `.` any word is a name, the reserved ones too (`std.string`).
         {
-            "match": rf"(?<!\.)(\.)(?!\.)\s*({identifier})",
-            "captures": {"1": {"name": "keyword.operator.sultanc"}, "2": {"name": "variable.other.member.sultanc"}},
+            "match": rf"(?<!\.)(\.)(?!\.)\s*({identifier})(?=\()",
+            "captures": {"1": {"name": "keyword.operator.sultanc"}, "2": {"name": "entity.name.function.sultanc"}},
         },
-        # `type NAME<T> = opaque;`
         {
-            "match": rf"({tokens('TYPE')})\s+({identifier})\s*(<[^>]*>)?\s*(=)\s*({contextual('OPAQUE')})(?=\s*;)",
+            "match": rf"(?<!\.)(\.)(?!\.)\s*({identifier})(?!\s*!|{rest_class}|\()",
+            "captures": {"1": {"name": "keyword.operator.sultanc"}, "2": {"name": "variable.other.sultanc"}},
+        },
+        region("FUNCTION_DEF", "keyword.other.fn.sultanc", "entity.name.function.sultanc", r"(?=[{;=])", "#parameters"),
+        region("LET", "storage.type.sultanc", "variable.other.sultanc", "(?=:=|=|;)", after=r"\s*(:)(?!=)"),
+        region("STRUCT", "storage.type.sultanc", "entity.name.type.sultanc", r"(?<=\})|(?=;)"),
+        region("ENUM", "storage.type.sultanc", "entity.name.type.sultanc", r"(?<=\})|(?=;)"),
+        region("TRAIT", "storage.type.sultanc", "entity.name.type.sultanc", r"(?=[{;])"),
+        region("TYPE", "storage.type.sultanc", "entity.name.type.sultanc", "(?=;)"),
+        {
+            "begin": rf"{tokens('IMPL')}",
+            "beginCaptures": {"0": {"name": "keyword.other.sultanc"}},
+            "end": r"(?=[{;])",
+            "patterns": [{"include": "#types"}],
+        },
+        {"include": "#closure"},
+        declaration(["ALIAS"], "storage.type.sultanc", "entity.name.type.sultanc"),
+        declaration(["LET"], "storage.type.sultanc", "variable.other.sultanc"),
+        # `value as TYPE`
+        {
+            "match": rf"({tokens('AS')})\s+([&*]*)((?:{tokens('MUTABLE')}\s+)?{name})(?!\s*\.)",
             "captures": {
-                "1": {"name": "storage.type.type.sultanc"},
-                "2": {"name": "entity.name.type.sultanc"},
-                "3": {"patterns": [{"include": "$self"}]},
-                "4": {"name": "keyword.operator.sultanc"},
-                "5": {"name": "storage.modifier.sultanc"},
+                "1": {"name": "keyword.other.sultanc"},
+                "2": {"name": "keyword.operator.sultanc"},
+                "3": {"patterns": [{"include": "#types"}]},
             },
         },
-        declaration(["FUNCTION_DEF"], "storage.type.function.sultanc", "entity.name.function.sultanc"),
-        declaration(["TYPE", "ALIAS", "STRUCT", "ENUM", "TRAIT"], "storage.type.type.sultanc", "entity.name.type.sultanc"),
-        declaration(["LET"], "storage.type.variable.sultanc", "variable.other.readwrite.sultanc"),
-        declaration(["MODULE"], "keyword.control.import.sultanc", "entity.name.namespace.sultanc"),
         # `for pattern in values`, written on one line. The other `for`s (a
         # counting loop's, an impl's) hold no `in`.
         {
@@ -408,42 +449,23 @@ def generate_grammar(surface: dict) -> dict:
             "endCaptures": {"1": {"name": "keyword.control.sultanc"}},
             "patterns": [{"include": "$self"}],
         },
-        # Words with a meaning in one position: each is matched with what
-        # follows it there and stays an ordinary name elsewhere.
-        {"name": "keyword.other.where.sultanc", "match": rf"{contextual('WHERE')}(?=\s+{name}|\s*$)"},
-        {"name": "storage.modifier.sultanc", "match": rf"{contextual('AUTO')}(?=\s+{tokens('TRAIT')})"},
-        {"name": "storage.modifier.sultanc", "match": rf"{contextual('MOVE')}(?=\s+{tokens('FUNCTION_TYPE')})"},
-        {"name": "keyword.control.import.sultanc", "match": rf"{contextual('LINK')}(?=\s*[\"«])"},
-        {"name": "keyword.other.rest.sultanc", "match": rf"{contextual('REST')}(?=\s+{name})"},
-        {"name": "support.type.sultanc", "match": rf"{contextual('SIMD')}(?=\s*<)"},
-        {
-            "name": "support.type.sultanc",
-            "match": rf"{contextual('OPTION', 'RESULT', 'VECTOR')}(?=\s+(?!{tokens('AS', 'WITH', 'IF')}|{contextual('IN')}){start_class}|\s+[&*](?=\S)|\s+\(|\s+\[\]|\s*\.\s*{contextual('NONE', 'SOME', 'OK', 'ERR')})",
-        },
-        {"name": "variable.language.self.sultanc", "match": contextual("SELF")},
-        {"name": "support.type.self.sultanc", "match": contextual("SELF_TYPE")},
-        {"name": "constant.numeric.hex.sultanc", "match": rf"(?<!{rest_class})0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*(?!{rest_class})"},
-        {"name": "constant.numeric.binary.sultanc", "match": rf"(?<!{rest_class})0b[01](?:_?[01])*(?!{rest_class})"},
-        {"name": "constant.numeric.float.sultanc", "match": rf"(?<!{rest_class}){digits}(?:\.{digits}(?:{exponent})?|{exponent})(?!{rest_class})"},
-        {"name": "constant.numeric.integer.sultanc", "match": rf"(?<!{rest_class}){digits}(?!{rest_class})"},
-        # `_5` is reserved by the lexer; `_` alone matches anything.
-        {"name": "keyword.other.reserved.sultanc", "match": rf"(?<!{rest_class})_[0-9]+(?!{rest_class})"},
-        {"name": "variable.language.wildcard.sultanc", "match": rf"(?<!{rest_class})_(?!{rest_class})"},
+        {"include": "#contextualWords"},
+        {"include": "#numbers"},
+        {"name": "entity.name.function.sultanc", "match": rf"{name}(?=\()"},
     ]
 
     scope_for_group = {
         "control": "keyword.control.sultanc",
-        "declaration": "storage.type.declaration.sultanc",
-        "module": "keyword.control.import.sultanc",
-        "modifier": "storage.modifier.sultanc",
-        "type": "support.type.sultanc",
-        "wordOperator": "keyword.operator.word.sultanc",
-        "literal": "constant.language.sultanc",
+        "storage": "storage.type.sultanc",
+        "functionKeyword": "keyword.other.fn.sultanc",
+        "modifier": "storage.modifier.mut.sultanc",
+        "keyword": "keyword.other.sultanc",
+        "numericType": "support.type.primitive.numeric.sultanc",
+        "type": "entity.name.type.primitive.sultanc",
+        "literal": "constant.language.bool.sultanc",
         "reserved": "keyword.other.reserved.sultanc",
     }
-    for group, scope in scope_for_group.items():
-        patterns.append({"name": scope, "match": words(surface["groups"][group])})
-    patterns.append({"name": "keyword.operator.sultanc", "match": operator_regex(surface["operators"])})
+    patterns += [{"include": "#keywords"}, {"include": "#operators"}]
 
     string_escape = r'\\(?:[nrt\\"]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})'
     char_escape = r"\\(?:[nrt\\']|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})"
@@ -460,6 +482,112 @@ def generate_grammar(surface: dict) -> dict:
                 "beginCaptures": {"0": {"name": "punctuation.definition.comment.sultanc"}},
                 "end": "$",
             }]},
+            "lifetimes": {"patterns": [
+                # `'a`: tried after the character literals, as the lexer does.
+                {
+                    "name": "entity.name.type.lifetime.sultanc",
+                    "match": rf"(')(?:{identifier})",
+                    "captures": {"1": {"name": "punctuation.definition.lifetime.sultanc"}},
+                },
+            ]},
+            "attributes": {"patterns": [
+                # `@public` is the modifier; every other `@name` / `@@name` is an attribute.
+                {
+                    "match": rf"(@)\s*({tokens('PUBLIC')})",
+                    "captures": {
+                        "1": {"name": "punctuation.definition.attribute.sultanc"},
+                        "2": {"name": "keyword.other.sultanc"},
+                    },
+                },
+                {
+                    "name": "entity.name.type.attribute.sultanc",
+                    "match": rf"@@?\s*{identifier}(?:\s*\.\s*{identifier})*",
+                },
+            ]},
+            "contextualWords": {"patterns": [
+                # Words with a meaning in one position: each is matched with what
+                # follows it there and stays an ordinary name elsewhere.
+                {"name": "keyword.other.sultanc", "match": rf"{contextual('WHERE')}(?=\s+{name}|\s*$)"},
+                {"name": "keyword.other.sultanc", "match": rf"{contextual('AUTO')}(?=\s+{tokens('TRAIT')})"},
+                {"name": "keyword.other.sultanc", "match": rf"{contextual('MOVE')}(?=\s+{tokens('FUNCTION_TYPE')})"},
+                {"name": "keyword.other.sultanc", "match": rf"{contextual('LINK')}(?=\s*[\"«])"},
+                {"name": "keyword.other.sultanc", "match": rf"{contextual('REST')}(?=\s+{name})"},
+                {"name": "entity.name.type.sultanc", "match": rf"{contextual('SIMD')}(?=\s*<)"},
+                {
+                    "name": "entity.name.type.sultanc",
+                    "match": rf"{contextual('OPTION', 'RESULT', 'VECTOR')}(?=\s+(?!{tokens('AS', 'WITH', 'IF')}|{contextual('IN')}){start_class}|\s+[&*](?=\S)|\s+\(|\s+\[\]|\s*\.\s*{contextual('NONE', 'SOME', 'OK', 'ERR')})",
+                },
+                {"name": "variable.language.this.sultanc", "match": contextual("SELF")},
+                {"name": "variable.language.this.sultanc", "match": contextual("SELF_TYPE")},
+            ]},
+            "numbers": {"patterns": [
+                {"name": "constant.numeric.hex.sultanc", "match": rf"(?<!{rest_class})0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*(?!{rest_class})"},
+                {"name": "constant.numeric.binary.sultanc", "match": rf"(?<!{rest_class})0b[01](?:_?[01])*(?!{rest_class})"},
+                {"name": "constant.numeric.float.sultanc", "match": rf"(?<!{rest_class}){digits}(?:\.{digits}(?:{exponent})?|{exponent})(?!{rest_class})"},
+                {"name": "constant.numeric.integer.sultanc", "match": rf"(?<!{rest_class}){digits}(?!{rest_class})"},
+                # `_5` is reserved by the lexer; `_` alone matches anything.
+                {"name": "keyword.other.reserved.sultanc", "match": rf"(?<!{rest_class})_[0-9]+(?!{rest_class})"},
+                {"name": "variable.other.sultanc", "match": rf"(?<!{rest_class})_(?!{rest_class})"},
+            ]},
+            "keywords": {"patterns": [
+                {"name": scope, "match": words(surface["groups"][group])} for group, scope in scope_for_group.items()
+            ]},
+            # Delimiters are punctuation; every other operator is one.
+            "operators": {"patterns": [
+                {"name": "punctuation.brackets.sultanc", "match": r"[(){}\[\]]"},
+                {"name": "punctuation.separator.sultanc", "match": "[;,،]"},
+                {"name": "keyword.operator.sultanc", "match": operator_regex(surface["operators"])},
+            ]},
+            # Where a type stands, a plain name is one.
+            "types": {"patterns": [
+                {"include": "#comments"},
+                {"include": "#attributes"},
+                {"include": "#lifetimes"},
+                {"include": "#record"},
+                {"include": "#closure"},
+                {"name": "keyword.other.sultanc", "match": rf"{contextual('OPAQUE')}(?=\s*;)"},
+                {"include": "#contextualWords"},
+                {"include": "#keywords"},
+                {"include": "#numbers"},
+                {"name": "entity.name.namespace.sultanc", "match": rf"{name}(?=\s*\.)"},
+                {"name": "entity.name.type.sultanc", "match": name},
+                {"name": ANGLE, "match": "[<>]"},
+                {"include": "#operators"},
+            ]},
+            "record": {
+                "begin": r"\{",
+                "beginCaptures": {"0": {"name": "punctuation.brackets.sultanc"}},
+                "end": r"\}",
+                "endCaptures": {"0": {"name": "punctuation.brackets.sultanc"}},
+                "patterns": [
+                    {"name": "variable.other.sultanc", "match": rf"{identifier}(?=\s*:)"},
+                    {"name": "entity.name.function.sultanc", "match": rf"{name}(?=\()"},
+                    {"include": "#types"},
+                ],
+            },
+            "parameters": {
+                "begin": r"\(",
+                "beginCaptures": {"0": {"name": "punctuation.brackets.sultanc"}},
+                "end": r"\)",
+                "endCaptures": {"0": {"name": "punctuation.brackets.sultanc"}},
+                "patterns": [
+                    {"name": "variable.language.this.sultanc", "match": rf"{contextual('SELF')}(?=\s*:)"},
+                    {"name": PARAMETER, "match": rf"{identifier}(?=\s*:|\s+{tokens('ALIAS')})"},
+                    {
+                        "begin": "=",
+                        "beginCaptures": {"0": {"name": "keyword.operator.sultanc"}},
+                        "end": r"(?=[,،)])",
+                        "patterns": [{"include": "$self"}],
+                    },
+                    {"include": "#types"},
+                ],
+            },
+            "closure": {
+                "begin": rf"({tokens('FUNCTION_TYPE')})(?=\s*\()",
+                "beginCaptures": {"1": {"name": "keyword.other.fn.sultanc"}},
+                "end": r"(?=->|[{};,،=)])",
+                "patterns": [{"include": "#parameters"}, {"include": "#types"}],
+            },
             "stringEscapes": {"patterns": [{"name": "constant.character.escape.sultanc", "match": string_escape}]},
             "guillemetStrings": {
                 "name": "string.quoted.other.guillemet.raw.sultanc",
@@ -482,7 +610,7 @@ def generate_grammar(surface: dict) -> dict:
                 "patterns": [{"include": "#stringEscapes"}],
             },
             "characters": {
-                "name": "constant.character.sultanc",
+                "name": "string.quoted.single.char.sultanc",
                 "match": rf"'(?:({char_escape})|[^\\'\r\n])'",
                 "captures": {"1": {"name": "constant.character.escape.sultanc"}},
             },

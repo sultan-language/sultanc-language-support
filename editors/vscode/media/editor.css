@@ -5,24 +5,6 @@
     --sultanc-font-family: "IBM Plex Sans Arabic", "SF Arabic", "Noto Sans Arabic", var(--vscode-editor-font-family), "Geeza Pro", sans-serif;
     --gutter-width: 58px;
 
-    /* Safe defaults; theme-specific palettes override these below. */
-    --syn-control: #c678dd;
-    --syn-declaration: #61afef;
-    --syn-module: #56b6c2;
-    --syn-modifier: #e5c07b;
-    --syn-type: #56b6c2;
-    --syn-word-operator: #c678dd;
-    --syn-special: #e5c07b;
-    --syn-keyword: #c678dd;
-    --syn-literal: #d19a66;
-    --syn-reserved: #e06c75;
-    --syn-string: #98c379;
-    --syn-number: #d19a66;
-    --syn-comment: #7f848e;
-    --syn-operator: #abb2bf;
-    --syn-function: #61afef;
-    --syn-type-name: #e5c07b;
-    --syn-variable: #e5c07b;
 }
 
 * {
@@ -45,70 +27,62 @@ body {
     font-family: var(--vscode-font-family);
 }
 
-/* Restrained Nvim/terminal-inspired colors: readable, low saturation, no bold
-   token styling so the transparent textarea stays pixel-aligned with overlay. */
-body.vscode-dark[data-palette="nvim"],
-body.vscode-high-contrast[data-palette="nvim"] {
-    --syn-control: #c678dd;
-    --syn-declaration: #61afef;
-    --syn-module: #56b6c2;
-    --syn-modifier: #e5c07b;
-    --syn-type: #56b6c2;
-    --syn-word-operator: #c678dd;
-    --syn-special: #e5c07b;
-    --syn-keyword: #c678dd;
-    --syn-literal: #d19a66;
-    --syn-reserved: #e06c75;
-    --syn-string: #98c379;
-    --syn-number: #d19a66;
-    --syn-comment: #7f848e;
-    --syn-operator: #abb2bf;
-    --syn-function: #61afef;
-    --syn-type-name: #e5c07b;
-    --syn-variable: #e5c07b;
+/* The colours of the Catppuccin theme, Macchiato and Latte
+   (github.com/catppuccin/vscode, MIT). No bold, so that the transparent
+   textarea stays aligned with the overlay. */
+body.vscode-dark[data-palette="catppuccin"],
+body.vscode-high-contrast[data-palette="catppuccin"] {
+    --syn-keyword: #c6a0f6;
+    --syn-type-name: #eed49f;
+    --syn-namespace: #eed49f;
+    --syn-module-name: #f5a97f;
+    --syn-function: #8aadf4;
+    --syn-parameter: #ee99a0;
+    --syn-self: #ed8796;
+    --syn-string: #a6da95;
+    --syn-escape: #f5bde6;
+    --syn-number: #f5a97f;
+    --syn-comment: #6e738d;
+    --syn-operator: #8bd5ca;
+    --syn-punctuation: #939ab7;
+    --syn-angle: #91d7e3;
 }
 
-body.vscode-light[data-palette="nvim"],
-body.vscode-high-contrast-light[data-palette="nvim"] {
-    --syn-control: #7c3aed;
-    --syn-declaration: #2563eb;
-    --syn-module: #0e7490;
-    --syn-modifier: #a16207;
-    --syn-type: #0e7490;
-    --syn-word-operator: #7c3aed;
-    --syn-special: #a16207;
-    --syn-keyword: #7c3aed;
-    --syn-literal: #b45309;
-    --syn-reserved: #b91c1c;
-    --syn-string: #3f7d20;
-    --syn-number: #b45309;
-    --syn-comment: #6b7280;
-    --syn-operator: #374151;
-    --syn-function: #2563eb;
-    --syn-type-name: #a16207;
-    --syn-variable: #92400e;
+body.vscode-light[data-palette="catppuccin"],
+body.vscode-high-contrast-light[data-palette="catppuccin"] {
+    --syn-keyword: #8839ef;
+    --syn-type-name: #df8e1d;
+    --syn-namespace: #df8e1d;
+    --syn-module-name: #fe640b;
+    --syn-function: #1e66f5;
+    --syn-parameter: #e64553;
+    --syn-self: #d20f39;
+    --syn-string: #40a02b;
+    --syn-escape: #ea76cb;
+    --syn-number: #fe640b;
+    --syn-comment: #9ca0b0;
+    --syn-operator: #179299;
+    --syn-punctuation: #7c7f93;
+    --syn-angle: #04a5e5;
 }
 
 /* Optional theme-following palette. Fallbacks preserve legibility when a VS
    Code theme does not expose a particular symbol color variable. */
 body[data-palette="vscode"] {
-    --syn-control: var(--vscode-symbolIcon-keywordForeground, #c678dd);
-    --syn-declaration: var(--vscode-symbolIcon-functionForeground, #61afef);
-    --syn-module: var(--vscode-symbolIcon-moduleForeground, #56b6c2);
-    --syn-modifier: var(--vscode-symbolIcon-keyForeground, #e5c07b);
-    --syn-type: var(--vscode-symbolIcon-typeParameterForeground, #56b6c2);
-    --syn-word-operator: var(--vscode-symbolIcon-operatorForeground, #c678dd);
-    --syn-special: var(--vscode-symbolIcon-eventForeground, #e5c07b);
-    --syn-keyword: var(--vscode-symbolIcon-keywordForeground, #c678dd);
-    --syn-literal: var(--vscode-symbolIcon-booleanForeground, #d19a66);
-    --syn-reserved: var(--vscode-errorForeground, #e06c75);
-    --syn-string: var(--vscode-symbolIcon-stringForeground, #98c379);
-    --syn-number: var(--vscode-symbolIcon-numberForeground, #d19a66);
-    --syn-comment: var(--vscode-descriptionForeground, #7f848e);
-    --syn-operator: var(--vscode-editor-foreground);
-    --syn-function: var(--vscode-symbolIcon-functionForeground, #61afef);
-    --syn-type-name: var(--vscode-symbolIcon-classForeground, #e5c07b);
-    --syn-variable: var(--vscode-symbolIcon-variableForeground, #e5c07b);
+    --syn-keyword: var(--vscode-symbolIcon-keywordForeground, #c6a0f6);
+    --syn-type-name: var(--vscode-symbolIcon-classForeground, #eed49f);
+    --syn-namespace: var(--vscode-symbolIcon-namespaceForeground, #eed49f);
+    --syn-module-name: var(--vscode-symbolIcon-moduleForeground, #f5a97f);
+    --syn-function: var(--vscode-symbolIcon-functionForeground, #8aadf4);
+    --syn-parameter: var(--vscode-symbolIcon-variableForeground, #ee99a0);
+    --syn-self: var(--vscode-symbolIcon-constantForeground, #ed8796);
+    --syn-string: var(--vscode-symbolIcon-stringForeground, #a6da95);
+    --syn-escape: var(--vscode-symbolIcon-stringForeground, #f5bde6);
+    --syn-number: var(--vscode-symbolIcon-numberForeground, #f5a97f);
+    --syn-comment: var(--vscode-descriptionForeground, #6e738d);
+    --syn-operator: var(--vscode-symbolIcon-operatorForeground, #8bd5ca);
+    --syn-punctuation: var(--vscode-editor-foreground, #939ab7);
+    --syn-angle: var(--vscode-symbolIcon-operatorForeground, #91d7e3);
 }
 
 .editor-shell {
@@ -274,24 +248,31 @@ body[data-palette="vscode"] {
     flex: 1;
 }
 
-.syntax-control { color: var(--syn-control); }
-.syntax-declaration { color: var(--syn-declaration); }
-.syntax-module { color: var(--syn-module); }
-.syntax-modifier { color: var(--syn-modifier); }
-.syntax-type { color: var(--syn-type); }
-.syntax-wordOperator { color: var(--syn-word-operator); }
-.syntax-special { color: var(--syn-special); }
-.syntax-keyword { color: var(--syn-keyword); }
-.syntax-literal { color: var(--syn-literal); }
-.syntax-reserved { color: var(--syn-reserved); }
+.syntax-control,
+.syntax-storage,
+.syntax-functionKeyword,
+.syntax-modifier,
+.syntax-keyword,
+.syntax-numericType,
+.syntax-reserved { color: var(--syn-keyword); }
+.syntax-type,
+.syntax-typeName,
+.syntax-attribute { color: var(--syn-type-name); font-style: italic; }
+.syntax-namespace { color: var(--syn-namespace); }
+.syntax-moduleName { color: var(--syn-module-name); }
+.syntax-function,
+.syntax-lifetime { color: var(--syn-function); font-style: italic; }
+.syntax-parameter { color: var(--syn-parameter); }
+.syntax-self,
+.syntax-literal { color: var(--syn-self); }
 .syntax-string { color: var(--syn-string); }
+.syntax-escape,
+.syntax-metavariable { color: var(--syn-escape); }
 .syntax-number { color: var(--syn-number); }
 .syntax-comment { color: var(--syn-comment); font-style: italic; }
 .syntax-operator { color: var(--syn-operator); }
-.syntax-function { color: var(--syn-function); }
-.syntax-typeName { color: var(--syn-type-name); }
-.syntax-variable { color: var(--syn-variable); }
-
+.syntax-punctuation { color: var(--syn-punctuation); }
+.syntax-angle { color: var(--syn-angle); }
 
 /*
  * Programming punctuation is not prose. In an RTL paragraph Unicode bidi

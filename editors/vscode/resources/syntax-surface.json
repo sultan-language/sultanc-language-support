@@ -124,49 +124,49 @@
       "token": "COMPTIME",
       "english": "comptime",
       "arabic": "ترجمة",
-      "group": "modifier",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
       "token": "FUNCTION_TYPE",
       "english": "fn",
       "arabic": "دالة",
-      "group": "type",
+      "group": "functionKeyword",
       "lifecycle": "Active"
     },
     {
       "token": "OF",
       "english": "of",
       "arabic": "بنوع",
-      "group": "wordOperator",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
       "token": "FROM",
       "english": "from",
       "arabic": "من",
-      "group": "module",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
       "token": "EXTERN",
       "english": "extern",
       "arabic": "خارجي",
-      "group": "modifier",
+      "group": "storage",
       "lifecycle": "Active"
     },
     {
       "token": "IMPORT",
       "english": "import",
       "arabic": "استورد",
-      "group": "module",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
       "token": "MODULE",
       "english": "module",
       "arabic": "وحدة_نمطية",
-      "group": "module",
+      "group": "storage",
       "lifecycle": "Active"
     },
     {
@@ -180,7 +180,7 @@
       "token": "AS",
       "english": "as",
       "arabic": "مثل",
-      "group": "wordOperator",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
@@ -194,21 +194,21 @@
       "token": "FUNCTION_DEF",
       "english": "def",
       "arabic": "عرف",
-      "group": "declaration",
+      "group": "functionKeyword",
       "lifecycle": "Active"
     },
     {
       "token": "ALIAS",
       "english": "alias",
       "arabic": "مرادف",
-      "group": "declaration",
+      "group": "storage",
       "lifecycle": "Active"
     },
     {
       "token": "LET",
       "english": "let",
       "arabic": "ليكن",
-      "group": "declaration",
+      "group": "storage",
       "lifecycle": "Active"
     },
     {
@@ -271,14 +271,14 @@
       "token": "INT",
       "english": "int",
       "arabic": "عدد",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "UINT",
       "english": "uint",
       "arabic": "طبيعي",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
@@ -299,84 +299,84 @@
       "token": "I8",
       "english": "i8",
       "arabic": "ص8",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "I16",
       "english": "i16",
       "arabic": "ص16",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "I32",
       "english": "i32",
       "arabic": "ص32",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "I64",
       "english": "i64",
       "arabic": "ص64",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "U8",
       "english": "u8",
       "arabic": "ط8",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "U16",
       "english": "u16",
       "arabic": "ط16",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "U32",
       "english": "u32",
       "arabic": "ط32",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "U64",
       "english": "u64",
       "arabic": "ط64",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "F32",
       "english": "f32",
       "arabic": "ع32",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "F64",
       "english": "f64",
       "arabic": "ع64",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "I128",
       "english": "i128",
       "arabic": "ص128",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
       "token": "U128",
       "english": "u128",
       "arabic": "ط128",
-      "group": "type",
+      "group": "numericType",
       "lifecycle": "Active"
     },
     {
@@ -390,7 +390,7 @@
       "token": "UNSAFE",
       "english": "unsafe",
       "arabic": "خطر",
-      "group": "modifier",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
@@ -425,42 +425,42 @@
       "token": "TYPE",
       "english": "type",
       "arabic": "نوع",
-      "group": "declaration",
+      "group": "storage",
       "lifecycle": "Active"
     },
     {
       "token": "STRUCT",
       "english": "struct",
       "arabic": "بنية",
-      "group": "declaration",
+      "group": "storage",
       "lifecycle": "Active"
     },
     {
       "token": "ENUM",
       "english": "enum",
       "arabic": "تعداد",
-      "group": "declaration",
+      "group": "storage",
       "lifecycle": "Active"
     },
     {
       "token": "TRAIT",
       "english": "trait",
       "arabic": "سمة",
-      "group": "declaration",
+      "group": "storage",
       "lifecycle": "Active"
     },
     {
       "token": "IMPL",
       "english": "impl",
       "arabic": "نفذ",
-      "group": "declaration",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
       "token": "DYN",
       "english": "dyn",
       "arabic": "ديناميكي",
-      "group": "modifier",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
@@ -488,7 +488,7 @@
       "token": "PUBLIC",
       "english": "public",
       "arabic": "عام",
-      "group": "modifier",
+      "group": "keyword",
       "lifecycle": "Active"
     },
     {
@@ -674,76 +674,70 @@
       "if",
       "مع"
     ],
-    "declaration": [
+    "storage": [
+      "وحدة_نمطية",
+      "extern",
+      "module",
       "struct",
       "alias",
       "trait",
       "تعداد",
+      "خارجي",
       "مرادف",
       "enum",
-      "impl",
       "type",
       "بنية",
       "ليكن",
-      "def",
       "let",
       "سمة",
-      "عرف",
-      "نفذ",
       "نوع"
     ],
-    "module": [
-      "وحدة_نمطية",
-      "import",
-      "module",
-      "استورد",
-      "from",
-      "من"
+    "functionKeyword": [
+      "دالة",
+      "def",
+      "عرف",
+      "fn"
     ],
     "modifier": [
+      "mutable",
+      "متغير"
+    ],
+    "keyword": [
       "comptime",
       "ديناميكي",
-      "mutable",
-      "extern",
+      "import",
       "public",
       "unsafe",
+      "استورد",
       "ترجمة",
-      "خارجي",
-      "متغير",
+      "from",
+      "impl",
+      "بنوع",
       "dyn",
       "خطر",
-      "عام"
+      "عام",
+      "مثل",
+      "نفذ",
+      "as",
+      "of",
+      "من"
     ],
-    "type": [
-      "string",
-      "slice",
-      "شريحة",
-      "صندوق",
+    "numericType": [
       "طبيعي",
-      "منطقي",
-      "bool",
-      "char",
       "i128",
       "u128",
       "uint",
-      "unit",
-      "دالة",
       "ص128",
       "ط128",
-      "فراغ",
-      "any",
-      "box",
       "f32",
       "f64",
       "i16",
       "i32",
       "i64",
       "int",
-      "str",
       "u16",
       "u32",
       "u64",
-      "حرف",
       "ص16",
       "ص32",
       "ص64",
@@ -753,20 +747,28 @@
       "ع32",
       "ع64",
       "عدد",
-      "نصي",
-      "fn",
       "i8",
       "u8",
-      "أي",
       "ص8",
-      "ط8",
-      "نص"
+      "ط8"
     ],
-    "wordOperator": [
-      "بنوع",
-      "مثل",
-      "as",
-      "of"
+    "type": [
+      "string",
+      "slice",
+      "شريحة",
+      "صندوق",
+      "منطقي",
+      "bool",
+      "char",
+      "unit",
+      "فراغ",
+      "any",
+      "box",
+      "str",
+      "حرف",
+      "نصي",
+      "أي",
+      "نص"
     ],
     "literal": [
       "undefined",

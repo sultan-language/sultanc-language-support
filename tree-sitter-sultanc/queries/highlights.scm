@@ -72,27 +72,9 @@
 (parameter alias: (identifier) @variable.parameter)
 (closure_parameter name: (identifier) @variable.parameter)
 
-; `Type.Constructor(...)`: a field call whose callee is an enum constructor is
-; left to semantic tokens; the syntax tree cannot tell it from a method. Only
-; the constructors written bare are known by their spelling, as `self` and
-; `Self` are.
-((identifier) @constructor
-  (#any-of? @constructor "none" "لا_شيء"))
-(call_expression
-  function: (identifier) @constructor
-  (#any-of? @constructor "some" "موجود" "ok" "نجح" "err" "فشل"))
-(field_expression
-  value: (identifier) @type.builtin
-  field: (identifier) @constructor
-  (#any-of? @type.builtin "option" "اختياري" "result" "نتيجة")
-  (#any-of? @constructor "none" "لا_شيء" "some" "موجود" "ok" "نجح" "err" "فشل"))
-(constructor_pattern
-  type: (identifier) @type.builtin
-  (#any-of? @type.builtin "option" "اختياري" "result" "نتيجة"))
-((identifier) @variable.builtin
-  (#any-of? @variable.builtin "self" "هذا"))
-((identifier) @type.builtin
-  (#any-of? @type.builtin "Self" "الذات"))
+; `Type.Constructor(...)`: a field call whose receiver is capitalised or
+; whose callee is a known enum constructor is left to semantic tokens; the
+; syntax tree cannot tell a constructor from a method.
 
 ; ── Keywords (GENERATED) ───────────────────────────────────────────────
 ; BEGIN GENERATED KEYWORDS

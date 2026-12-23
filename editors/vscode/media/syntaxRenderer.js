@@ -319,32 +319,32 @@
             const next = following(text, end);
             const beforeName = next.name !== undefined && !next.keyword;
             switch (word) {
-            case 'SELF': return 'literal';
-            case 'SELF_TYPE': return 'type';
-            case 'IN': return state.forPattern ? 'control' : null;
-            case 'MACRO': return beforeName && following(text, next.end).character === '{' ? 'declaration' : null;
+            case 'SELF': return 'self';
+            case 'SELF_TYPE': return 'self';
+            case 'IN': return state.forPattern ? 'keyword' : null;
+            case 'MACRO': return beforeName && following(text, next.end).character === '{' ? 'keyword' : null;
             case 'QUOTE': return next.character === '{' ? 'keyword' : null;
             case 'WHERE': return beforeName ? 'keyword' : null;
             case 'REST': return beforeName ? 'keyword' : null;
-            case 'AUTO': return next.keyword === 'TRAIT' ? 'modifier' : null;
-            case 'MOVE': return next.keyword === 'FUNCTION_TYPE' ? 'modifier' : null;
-            case 'LINK': return next.character === '"' || next.character === '«' ? 'module' : null;
-            case 'OPAQUE': return state.typeAlias && next.character === ';' ? 'modifier' : null;
-            case 'SIMD': return next.character === '<' ? 'type' : null;
+            case 'AUTO': return next.keyword === 'TRAIT' ? 'keyword' : null;
+            case 'MOVE': return next.keyword === 'FUNCTION_TYPE' ? 'keyword' : null;
+            case 'LINK': return next.character === '"' || next.character === '«' ? 'keyword' : null;
+            case 'OPAQUE': return state.typeAlias && next.character === ';' ? 'keyword' : null;
+            case 'SIMD': return next.character === '<' ? 'typeName' : null;
             case 'OPTION':
             case 'RESULT':
             case 'VECTOR': {
                 if (next.character === '.') {
                     const member = contextualWords.get(following(text, next.start + 1).name);
-                    return ['NONE', 'SOME', 'OK', 'ERR'].includes(member) ? 'type' : null;
+                    return ['NONE', 'SOME', 'OK', 'ERR'].includes(member) ? 'typeName' : null;
                 }
                 if (next.name !== undefined) {
                     return ['AS', 'WITH', 'IF'].includes(next.keyword) || contextualWords.get(next.name) === 'IN'
-                        ? null : 'type';
+                        ? null : 'typeName';
                 }
                 if (next.start === end) return null;
                 return next.character === '(' || /^(?:[&*]\S|\[\])/u.test(text.slice(next.start, next.start + 2))
-                    ? 'type' : null;
+                    ? 'typeName' : null;
             }
             default: return null;
             }
@@ -376,13 +376,111 @@
             return operator.length > 1 || operator === '<' || operator === '>';
         }
 
+        // ---- Types -------------------------------------------------------------
+        // A name is a type because of where it stands: after `:` in a signature,
+        // a `let` or a field, in the header of a trait or an impl, after `as`.
+        // A region is such a stretch of source; `brackets` holds those open in it.
+
+        function openRegion(kind) {
+            return { kind, brackets: [], value: -1, typed: kind !== 'let', last: '' };
+        }
+
+        // Words no type holds: an unfinished region ends at the next of them.
+        const starters = new Set(['FUNCTION_DEF', 'LET', 'TYPE', 'STRUCT', 'ENUM', 'TRAIT', 'IMPL', 'IMPORT', 'FROM',
+            'MODULE', 'RETURN', 'IF', 'ELSE', 'WHILE', 'MATCH']);
+
+        /** The region of the declaration `token` starts, if it holds types. */
+        function regionOf(token, state) {
+            switch (token) {
+            case 'FUNCTION_DEF': return openRegion('signature');
+            case 'FUNCTION_TYPE': return openRegion('closure');
+            case 'LET': return openRegion('let');
+            case 'STRUCT': return openRegion('fields');
+            case 'ENUM': return openRegion('variants');
+            case 'TYPE': return openRegion('alias');
+            case 'TRAIT':
+            case 'IMPL': return openRegion('header');
+            case 'AS': return state.importing ? null : openRegion('cast');
+            default: return null;
+            }
+        }
+
+        /** The region after `operator`, null when it ends there. */
+        function regionAfter(region, operator) {
+            const { kind, brackets } = region;
+            const last = region.last;
+            region.last = operator;
+            if (region.value >= 0 && brackets.length === region.value && operator === ',') region.value = -1;
+            if ('([{'.includes(operator) || (operator === '<' && region.value < 0)) {
+                const body = operator === '{' && brackets.length === 0 && last !== ':' && last !== '&'
+                    && !['fields', 'variants', 'alias', 'let', 'cast'].includes(kind);
+                if (body) return null;
+                brackets.push(operator);
+                return region;
+            }
+            if (')]}'.includes(operator) || (/^>+$/.test(operator) && brackets.at(-1) === '<')) {
+                for (let count = operator.length; count > 0; count -= 1) {
+                    if (brackets.length === 0) return null;
+                    brackets.pop();
+                }
+                if (region.value > brackets.length) region.value = -1;
+                return operator === '}' && brackets.length === 0 && (kind === 'fields' || kind === 'variants') ? null : region;
+            }
+            if (operator === ';' && (brackets.length === 0 || kind === 'let')) return null;
+            if (operator === '=' && brackets.length > 0 && brackets.at(-1) !== '<') region.value = brackets.length;
+            if (brackets.length > 0) return region;
+            if (kind === 'let') {
+                if (operator === ':') region.typed = true;
+                return operator === '=' || operator === ':=' ? null : region;
+            }
+            if (kind === 'closure') return operator === '->' || operator === ',' || operator === '=' ? null : region;
+            if (kind === 'signature') return operator === '=' ? null : region;
+            if (kind === 'cast') return '&*.'.includes(operator) ? region : null;
+            return region;
+        }
+
+        /** The class of a plain name in `region`; undefined outside of the types. */
+        function nameInRegion(region, next) {
+            if (!region || !region.typed || region.value >= 0) return undefined;
+            const bracket = region.brackets.at(-1);
+            const labelled = next.character === ':' || next.keyword === 'ALIAS';
+            if (labelled && bracket === '(') return region.brackets.length === 1 ? 'parameter' : null;
+            if (labelled && bracket === '{') return null;
+            if (next.character === '(' && region.kind === 'variants') return 'function';
+            return next.character === '.' ? 'namespace' : 'typeName';
+        }
+
+        /** Whether a cast ends with this word: `box`, `vector` and `mutable` take another. */
+        function endsCast(token, contextual) {
+            return !['BOX_OPERATOR', 'SLICE_OPERATOR', 'MUTABLE', 'DYN'].includes(token)
+                && !['OPTION', 'RESULT', 'VECTOR'].includes(contextual);
+        }
+
+        /** A name's class outside of the types, from what follows it. */
+        function plainName(next, state) {
+            // `from a.b import c`: the modules, then the names taken from them.
+            if (state.importing) return state.importing === 'FROM' || next.character === '.' ? 'namespace' : 'typeName';
+            // `module io { ar: دخ }`: the module's name in each language.
+            if (state.moduleNames) return next.character === ':' ? null : 'moduleName';
+            return next.character === '(' && !next.spaced ? 'function' : null;
+        }
+
+        function literalSpans(kind, raw) {
+            if (raw.startsWith('«') || kind === 'comment') return span(kind, raw);
+            return raw.split(/(\\(?:[nrt\\"']|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}))/)
+                .map((part, order) => (part ? span(order % 2 ? 'escape' : kind, part) : '')).join('');
+        }
+
+        const punctuation = new Set(['(', ')', '[', ']', '{', '}', ';', ',', '،']);
+
         function render(text) {
             let output = '';
             let index = 0;
             let pendingDeclarationName = null;
             let lineNumber = 0;
             // Set by `for` until its `in`, and by `type` until its `;`.
-            const state = { forPattern: false, typeAlias: false };
+            const state = { forPattern: false, typeAlias: false, importing: null, moduleNames: false };
+            let region = null;
             let afterDot = false;
             const lineDirections = text.split('\n').map(firstStrongDirection);
 
@@ -390,8 +488,8 @@
                 const literal = literalEnd(text, index);
                 if (literal > index) {
                     const raw = text.slice(index, literal);
-                    const kind = raw.startsWith('//') ? 'comment' : raw.startsWith("'") ? 'literal' : 'string';
-                    output += span(kind, raw);
+                    const kind = raw.startsWith('//') ? 'comment' : 'string';
+                    output += literalSpans(kind, raw);
                     lineNumber += raw.split('\n').length - 1;
                     index = literal;
                     if (kind !== 'comment') {
@@ -406,7 +504,9 @@
                     const end = identifierEnd(text, index + 1);
                     if (end > index + 1) {
                         const lifetime = text[index] === "'";
-                        output += span(lifetime ? 'special' : 'variable', text.slice(index, end));
+                        output += lifetime
+                            ? span('punctuation', "'") + span('lifetime', text.slice(index + 1, end))
+                            : span('metavariable', text.slice(index, end));
                         index = end;
                         pendingDeclarationName = null;
                         const colon = following(text, end);
@@ -414,7 +514,7 @@
                         if (kind.name !== undefined && fragmentKinds.has(kind.name)) {
                             output += escapeHtml(text.slice(end, colon.start)) + span('operator', ':')
                                 + escapeHtml(text.slice(colon.start + 1, kind.start))
-                                + span('type', text.slice(kind.start, kind.end));
+                                + escapeHtml(text.slice(kind.start, kind.end));
                             lineNumber += text.slice(end, kind.end).split('\n').length - 1;
                             index = kind.end;
                         }
@@ -429,7 +529,7 @@
                     if (name.name !== undefined && name.keyword !== 'PUBLIC') {
                         let end = name.end;
                         while (text[end] === '.' && identifierEnd(text, end + 1) > end + 1) end = identifierEnd(text, end + 1);
-                        output += identifierAtom('special', text.slice(index, end), lineDirections[lineNumber] === 'rtl');
+                        output += identifierAtom('attribute', text.slice(index, end), lineDirections[lineNumber] === 'rtl');
                         index = end;
                         pendingDeclarationName = null;
                         continue;
@@ -448,7 +548,7 @@
                     const nextIndex = index + 1;
                     const next = nextIndex < text.length ? text.codePointAt(nextIndex) : -1;
                     if (next < 0 || !isIdentifierRest(next)) {
-                        output += span('operator', '_');
+                        output += '_';
                         index += 1;
                         pendingDeclarationName = null;
                         continue;
@@ -473,45 +573,65 @@
                     // After a dot, and where a module is named, a reserved word is a
                     // name; a type's word is also the name of a `let` (`ليكن ص64: ...`).
                     const named = afterDot || pendingDeclarationName === 'module'
-                        || (pendingDeclarationName === 'variable' && keywordMap.get(canonical) === 'type');
+                        || (pendingDeclarationName === 'variable' && ['type', 'numericType'].includes(keywordMap.get(canonical)));
+                    const member = afterDot;
                     afterDot = false;
                     const group = named ? undefined : keywordMap.get(canonical);
                     const isolateLatin = lineDirections[lineNumber] === 'rtl';
                     const contextual = named || group || pendingDeclarationName
                         ? null
                         : contextualKind(contextualWords.get(canonical), text, end, state);
+                    const token = group ? keywordTokens.get(canonical) : undefined;
                     if (group || contextual) {
                         // Keep keywords transparent to paragraph-direction detection.
                         // Their own letters already carry the correct strong direction.
                         output += span(group || contextual, word);
-                        pendingDeclarationName = declarationNames.get(canonical) || null;
-                        const token = keywordTokens.get(canonical);
+                        // `width alias w: int` names a parameter, not a type.
+                        pendingDeclarationName = token === 'ALIAS' && region ? null : declarationNames.get(canonical) || null;
                         if (token === 'FOR') state.forPattern = following(text, end).character !== '(';
                         if (token === 'TYPE') state.typeAlias = true;
-                        if (contextual && contextualWords.get(canonical) === 'IN') state.forPattern = false;
-                        if (contextual === 'declaration') pendingDeclarationName = 'function';
+                        if (token === 'IMPORT' || token === 'FROM') state.importing = token;
+                        if (token === 'MODULE') state.moduleNames = true;
+                        const contextualWord = contextual ? contextualWords.get(canonical) : undefined;
+                        if (contextualWord === 'IN') state.forPattern = false;
+                        if (contextualWord === 'MACRO') pendingDeclarationName = 'function';
+                        // A type inside of a region belongs to it (`x: fn(int): int`).
+                        if (starters.has(token)) region = null;
+                        if (!region || region.value >= 0) region = regionOf(token, state) || region;
+                        else if (region.kind === 'cast' && token !== 'AS' && endsCast(token, contextualWord)) region = null;
+                        if (region) region.last = '';
                     } else if (!pendingDeclarationName && text[end] === '!' && '([{'.includes(following(text, end + 1).character || ' ')) {
                         // `name!(...)`: a macro call.
                         end += 1;
                         output += identifierAtom('function', text.slice(index, end), isolateLatin);
                     } else if (pendingDeclarationName) {
-                        const presentationKind = pendingDeclarationName === 'type' ? 'typeName' : pendingDeclarationName;
-                        output += identifierAtom(presentationKind, word, isolateLatin);
+                        const kind = { type: 'typeName', module: 'moduleName', variable: null, function: 'function' }[pendingDeclarationName];
+                        output += identifierAtom(kind, word, isolateLatin);
                         pendingDeclarationName = null;
-                    } else if (isolateLatin && isLatinOnlyIdentifier(word) && text[end] === '.') {
+                    } else {
                         // A dotted Latin path (std.io.println, compiler.source.provenance) is
                         // one LTR run; otherwise the neutral dots let the bidi algorithm
                         // reorder its segments inside an RTL line.
-                        const path = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+/.exec(text.slice(index));
+                        const path = isolateLatin && isLatinOnlyIdentifier(word) && text[end] === '.'
+                            ? /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+/.exec(text.slice(index))
+                            : null;
+                        if (path) end = index + path[0].length;
+                        const next = following(text, end);
+                        const kind = member && !region ? plainName(next, state)
+                            : nameInRegion(region, next) === undefined ? plainName(next, state) : nameInRegion(region, next);
                         if (path) {
-                            output += `<bdi class="syntax-ltr-identifier syntax-module-path" dir="ltr">${escapeHtml(path[0])}</bdi>`;
-                            index += path[0].length;
-                            pendingDeclarationName = null;
-                            continue;
+                            const segments = path[0].split('.');
+                            const before = state.importing || (region && region.typed && region.value < 0) ? 'namespace' : null;
+                            const inner = segments.map((segment, order) => {
+                                const own = order === segments.length - 1 ? kind : before;
+                                return own ? span(own, segment) : escapeHtml(segment);
+                            }).join(span('operator', '.'));
+                            output += `<bdi class="syntax-ltr-identifier syntax-module-path" dir="ltr">${inner}</bdi>`;
+                        } else {
+                            output += identifierAtom(kind, word, isolateLatin);
                         }
-                        output += identifierAtom(null, word, isolateLatin);
-                    } else {
-                        output += identifierAtom(null, word, isolateLatin);
+                        if (region && region.kind === 'cast' && region.brackets.length === 0 && next.character !== '.') region = null;
+                        if (region) region.last = '';
                     }
                     index = end;
                     continue;
@@ -523,15 +643,23 @@
                     const presentationClass = operator === '->' && lineDirection === 'rtl'
                         ? 'syntax-rtl-arrow'
                         : '';
+                    const generic = region && region.value < 0
+                        && (operator === '<' || (/^>+$/.test(operator) && region.brackets.at(-1) === '<'));
+                    const kind = generic ? 'angle' : punctuation.has(operator) ? 'punctuation' : 'operator';
                     output += shouldIsolateOperator(operator)
-                        ? technicalAtom('operator', operator, presentationClass)
-                        : span('operator', operator);
+                        ? technicalAtom(kind, operator, presentationClass)
+                        : span(kind, operator);
+                    if (region) region = regionAfter(region, operator);
                     index += operator.length;
                     pendingDeclarationName = null;
                     // `..` is a range, and a word after it is no member.
                     afterDot = operator === '.' && text[index] !== '.' && text[index - 2] !== '.';
                     if (operator === ';' || operator === '{') state.forPattern = false;
-                    if (operator === ';') state.typeAlias = false;
+                    if (operator === ';') {
+                        state.typeAlias = false;
+                        state.importing = null;
+                        state.moduleNames = false;
+                    }
                     continue;
                 }
 

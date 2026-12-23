@@ -70,7 +70,8 @@ The status bar item shows the server state, version, server path and SultanC hom
 | `sultanc.trace.server` | `off` | JSON-RPC trace in the output channel |
 | `sultanc.debug.debugger` | `auto` | `gdb`, `lldb`, or `auto` (lldb on macOS, gdb elsewhere) |
 | `sultanc.debug.gdbPath` / `sultanc.debug.lldbDapPath` | `""` | Debugger executables; empty uses PATH |
-| `sultanc.editor.*` | | RTL editor presentation (direction, font, palette, line numbers) |
+| `sultanc.editor.*` | | RTL editor presentation (direction, font, line numbers) |
+| `sultanc.editor.palette` | `catppuccin` | RTL editor colours: `catppuccin` (Macchiato, or Latte in a light theme), or `vscode` to take them from the open theme |
 
 ## RTL editor
 

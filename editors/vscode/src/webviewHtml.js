@@ -34,7 +34,7 @@ function buildWebviewHtml(webview, extensionUri) {
 <title>SultanC Source Editor</title>
 <link rel="stylesheet" href="${cssUri}">
 </head>
-<body data-palette="nvim">
+<body data-palette="catppuccin">
 <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumbs"></nav>
 <section class="editor-shell" id="editor-shell" data-direction="rtl" data-line-numbers="true">
     <pre class="lines" id="lines" aria-hidden="true">1</pre>
