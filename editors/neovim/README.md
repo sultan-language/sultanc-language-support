@@ -19,7 +19,8 @@
 - Queries in `queries/sultanc/` (highlights, locals, folds, indents,
   textobjects) are generated from `tree-sitter-sultanc/queries/`.
 - LSP: `vim.lsp.config('sultanc', ...)` starting `sultanc-analyzer` from `PATH`
-  (the toolchain's `~/.supax/bin`), else `~/.supax/bin/sultanc-analyzer`, else
+  (the toolchain's `~/.supax/bin`), else `$SUPAX_HOME/bin/sultanc-analyzer`
+  (default `~/.supax`), else
   `$SULTANC_HOME/build/sultanc-analyzer`, or `server = '/path/to/sultanc-analyzer'`.
   It finds its standard library next to itself.
 
@@ -42,8 +43,7 @@ dap.configurations.sultanc = {
     program = function()
       local src = vim.fn.expand('%:p')
       local out = vim.fn.tempname()
-      local home = vim.env.SULTANC_HOME
-      vim.fn.system({ home .. '/build/sultanc', '-O0', src, '-o', out })  -- -O0: no inlining, locals kept
+      vim.fn.system({ 'sultanc', '-O0', src, '-o', out })  -- -O0: no inlining, locals kept
       return out
     end,
     cwd = '${workspaceFolder}',

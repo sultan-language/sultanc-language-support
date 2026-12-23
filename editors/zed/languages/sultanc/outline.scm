@@ -49,4 +49,9 @@
   ["alias" "مرادف"] @context
   name: (path) @name) @item
 
+(macro_declaration
+  (visibility)? @context
+  ["macro" "مجمل"] @context
+  name: (identifier) @name) @item
+
 (comment) @annotation

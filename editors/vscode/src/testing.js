@@ -3,8 +3,8 @@
 // SultanC tests in VS Code's Test Explorer and gutter, as vscode-go and
 // rust-analyzer show theirs. The tests of a file come from the language
 // server (`sultanc/tests`), which asks the compiler's own discovery
-// (compiler/test_mode/discovery.sn): no text search here. Running is
-// `sultanc test <file>` (docs/en/reference/testing.md), one process per run,
+// (compiler/sultanc_test_harness/src/discovery.sn): no text search here.
+// Running is `sultanc test <file>` (docs/en/book/ch11-02), one process per run,
 // with `--filter` for a single test; each `PASS name` / `FAIL name: reason`
 // line of its report sets that test's result.
 

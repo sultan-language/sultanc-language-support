@@ -7,8 +7,9 @@
    (`sultanc-analyzer/tools/install.sh`); `~/.supax/bin` is on `PATH` after Supax's installer.
 5. `hx --health sultanc` should show the server, parser and all three query sets.
 
-The queries are generated: Helix capture names, with pattern order reversed
-because Helix lets the first matching pattern win.
+The queries are generated (`tools/generate-tree-sitter-queries.py`) from
+`tree-sitter-sultanc/queries/`, with Helix's capture names. The last matching
+pattern wins in Helix 25.07 and later, as in Neovim and Zed.
 
 ## Debugging
 

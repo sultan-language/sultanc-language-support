@@ -52,8 +52,9 @@
         formatDiagnostic,
     } = SultanCDiagnosticRenderer;
 
+    // No `'`: it also starts a lifetime (`&'a T`), as in Rust's configuration.
     const pairs = new Map([
-        ['(', ')'], ['[', ']'], ['{', '}'], ['«', '»'], ['"', '"'], ["'", "'"],
+        ['(', ')'], ['[', ']'], ['{', '}'], ['«', '»'], ['"', '"'],
     ]);
     const closing = new Set([...pairs.values()]);
 

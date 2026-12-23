@@ -227,13 +227,13 @@
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
-          "markdownDescription": "Path to the `sultanc-analyzer` executable. When empty: `build/sultanc-analyzer` in a workspace folder, then `$SULTANC_HOME/build/sultanc-analyzer`, then `sultanc-analyzer` on `PATH`."
+          "markdownDescription": "Path to the `sultanc-analyzer` executable. When empty: `build/sultanc-analyzer` in a workspace folder or one of its subfolders, `$SULTANC_HOME/build/sultanc-analyzer`, `$SUPAX_HOME/bin/sultanc-analyzer` (default `~/.supax/bin`), then `sultanc-analyzer` on `PATH`."
         },
         "sultanc.home": {
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
-          "markdownDescription": "SultanC home: the directory containing `library/Supax.toml` (the standard library). The server runs with this as its working directory. When empty: `$SULTANC_HOME`, then the compiler checkout that contains the server, then a workspace folder."
+          "markdownDescription": "SultanC home: the directory containing `library/std` (the standard library). The server runs with this as its working directory. When empty: the directory whose library is next to the server, `$SULTANC_HOME`, then a workspace folder."
         },
         "sultanc.diagnostics.language": {
           "type": "string",
@@ -259,7 +259,7 @@
           "type": "array",
           "items": { "type": "string" },
           "default": [],
-          "markdownDescription": "Entry files for the check on save, absolute or relative to the first workspace folder. Empty: `src/main.sn` or `main.sn` of each folder (or of its Supax package), the file `supax check` uses. For a SultanC checkout: `[\"compiler/main.sn\"]`."
+          "markdownDescription": "Entry files for the check on save, absolute or relative to the first workspace folder. Empty: `src/main.sn` or `main.sn` of each folder, or of each of its Supax packages (every member of a `[workspace]`)."
         },
         "sultanc.lens.run": {
           "type": "boolean",
@@ -339,7 +339,7 @@
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
-          "markdownDescription": "Path to the `sultanc` compiler used by Run / Check / Build / Explain. When empty: `<SultanC home>/build/sultanc`."
+          "markdownDescription": "Path to the `sultanc` compiler used by Run / Check / Build / Explain, tests, debugging and the check on save. When empty: `<SultanC home>/build/sultanc`, `$SULTANC`, `$SUPAX_HOME/bin/sultanc` (default `~/.supax/bin`), then `sultanc` on `PATH`."
         },
         "sultanc.debug.debugger": {
           "type": "string",

@@ -225,3 +225,242 @@ Arabic comma separates parameters and arguments
           (arguments
             (identifier)
             (identifier)))))))
+
+============================================================
+Ranges bind looser than operators
+============================================================
+
+def f(v: vector int): int {
+    let a: slice int = v[1..n + 1];
+    let b: slice int = v[..];
+    for i in 0.. { g(..=2); }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (vector_type
+          (type_constructor)
+          (primitive_type))))
+    (primitive_type)
+    (block
+      (let_statement
+        (identifier)
+        (slice_type
+          (primitive_type))
+        (index_expression
+          (identifier)
+          (range_expression
+            (integer)
+            (binary_expression
+              (identifier)
+              (integer)))))
+      (let_statement
+        (identifier)
+        (slice_type
+          (primitive_type))
+        (index_expression
+          (identifier)
+          (range_expression)))
+      (for_in_statement
+        (binding_pattern
+          (identifier))
+        (range_expression
+          (integer))
+        (block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (arguments
+                (range_expression
+                  (integer))))))))))
+
+============================================================
+Match and if as values
+============================================================
+
+let a: int = match x with | A.b(n) if n > 0 -> n + 1 | none -> { 2 };
+let b: int = if (a > 0 && c) 1 else if (d) 2 else { 3 };
+
+------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (match_expression
+      (identifier)
+      (match_arm
+        (constructor_pattern
+          (identifier)
+          (identifier)
+          (binding_pattern
+            (identifier)))
+        (guard
+          (binary_expression
+            (identifier)
+            (integer)))
+        (binary_expression
+          (identifier)
+          (integer)))
+      (match_arm
+        (constructor_pattern
+          (identifier))
+        (block
+          (integer)))))
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (if_expression
+      (binary_expression
+        (binary_expression
+          (identifier)
+          (integer))
+        (identifier))
+      (integer)
+      (if_expression
+        (identifier)
+        (integer)
+        (block
+          (integer))))))
+
+============================================================
+An operator after an `if` value belongs to its last branch
+============================================================
+
+let a: int = if (c) 1 else 2 + 3;
+
+------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (if_expression
+      (identifier)
+      (integer)
+      (binary_expression
+        (integer)
+        (integer)))))
+
+============================================================
+Explicit type arguments and comparisons
+============================================================
+
+let a: int = f<int>(1).b;
+let g: fn(int): int = id<int>;
+let c: bool = a < b;
+
+------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (field_expression
+      (call_expression
+        (generic_function
+          (identifier)
+          (type_arguments
+            (primitive_type)))
+        (arguments
+          (integer)))
+      (identifier)))
+  (const_declaration
+    (identifier)
+    (function_type
+      (primitive_type)
+      (primitive_type))
+    (generic_function
+      (identifier)
+      (type_arguments
+        (primitive_type))))
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (binary_expression
+      (identifier)
+      (identifier))))
+
+============================================================
+Named arguments, projections and moved closures
+============================================================
+
+let a: int = area(width: 2, height: p.(0));
+let f: fn(int): int = move fn(x: int): int -> x + n;
+
+------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (call_expression
+      (identifier)
+      (arguments
+        (named_argument
+          (identifier)
+          (integer))
+        (named_argument
+          (identifier)
+          (projection_expression
+            (identifier)
+            (integer))))))
+  (const_declaration
+    (identifier)
+    (function_type
+      (primitive_type)
+      (primitive_type))
+    (closure_expression
+      (closure_parameters
+        (closure_parameter
+          (identifier)
+          (primitive_type)))
+      (primitive_type)
+      (binary_expression
+        (identifier)
+        (identifier)))))
+
+============================================================
+Macro calls and quotes
+============================================================
+
+let v: vector int = list![1, 2];
+let q: Tokens = quote { let $name: int = $(value + 1); };
+let quote: int = quote;
+
+------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (identifier)
+    (vector_type
+      (type_constructor)
+      (primitive_type))
+    (macro_invocation
+      (identifier)
+      (token_tree
+        (integer)
+        (integer))))
+  (const_declaration
+    (identifier)
+    (named_type
+      (path
+        (identifier)))
+    (quote_expression
+      (token_tree
+        (metavariable
+          (identifier))
+        (primitive_type)
+        (token_repetition
+          (identifier)
+          (integer)))))
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (identifier)))

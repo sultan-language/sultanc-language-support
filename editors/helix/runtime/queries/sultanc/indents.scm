@@ -2,17 +2,24 @@
 ; Helix indent captures.
 [
   (block)
-  (item_block)
   (record_type)
+  (enum_type)
   (trait_body)
   (impl_body)
   (record_expression)
   (record_pattern)
+  (tuple_expression)
   (vector_expression)
+  (vector_pattern)
   (parameters)
   (arguments)
+  (attribute_arguments)
   (closure_parameters)
-  (enum_type)
+  (where_clause)
+  (module_spellings)
+  (macro_declaration)
+  (token_tree)
+  (token_tree_pattern)
 ] @indent
 
 ["}" "]" ")"] @outdent

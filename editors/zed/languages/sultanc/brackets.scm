@@ -4,4 +4,5 @@
 ("{" @open "}" @close)
 (type_parameters "<" @open ">" @close)
 (type_arguments "<" @open ">" @close)
+(simd_type "<" @open ">" @close)
 ((string "\"" @open "\"" @close) (#set! rainbow.exclude))

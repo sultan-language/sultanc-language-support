@@ -93,7 +93,87 @@ test('Kashida remains presentation-equivalent to the compiler identifier policy'
     const stretched = renderer.render('أر\u0640ج\u0640ع 1;');
     assert.match(normal, /syntax-control/);
     assert.match(stretched, /syntax-control/);
-    assert.equal(renderer.canonicalIdentifier('أر\u0640ج\u0640ع'), 'أرجع');
+    assert.equal(renderer.canonicalIdentifier('أر\u0640ج\u0640ع'), renderer.canonicalIdentifier('أرجع'));
+    // The Alef forms are one letter to the compiler.
+    assert.equal(renderer.render('ارجع 1;').replace('ارجع', 'أرجع'), normal);
+});
+
+// The class each piece of a source gets, as `class:text`, blanks left out.
+function pieces(source) {
+    return [...renderer.render(source).matchAll(/<(?:span|bdi) class="syntax-([A-Za-z]+)[^>]*>([^<]*)</g)]
+        .map(([, kind, text]) => `${kind}:${visibleText(text)}`);
+}
+
+test('every keyword of the surface is highlighted in both spellings', () => {
+    for (const { token, english, arabic } of surface.keywords) {
+        for (const word of [english, arabic]) {
+            const [first] = pieces(`${word} `);
+            assert.ok(first && first.endsWith(`:${word}`) && !first.startsWith('ltr'), `${token} ${word}: ${first}`);
+            // After a dot any of them is a member's name.
+            assert.ok(!pieces(`x.${word}`).some((piece) => piece.endsWith(`:${word}`)
+                && !piece.startsWith('ltr')), `member ${word}`);
+        }
+    }
+});
+
+test('every operator of the surface is one operator', () => {
+    for (const operator of surface.operators) {
+        assert.deepEqual(pieces(`1 ${operator} 2`), ['number:1', `operator:${operator}`, 'number:2']);
+    }
+});
+
+test('numbers follow the lexer: lowercase prefixes, exponents without a point', () => {
+    assert.deepEqual(pieces('1e5'), ['number:1e5']);
+    assert.deepEqual(pieces('1.5e-3'), ['number:1.5e-3']);
+    assert.deepEqual(pieces('0b10_01'), ['number:0b10_01']);
+    assert.equal(pieces('0XFF')[0], 'number:0');
+    assert.deepEqual(pieces('0..10'), ['number:0', 'operator:.', 'operator:.', 'number:10']);
+});
+
+test('raw strings nest, span lines and have no escapes', () => {
+    const source = 'ليكن س: نص = «أ\\» + «ب «{» \n ج»;\nأرجع س;';
+    assert.deepEqual(pieces(source).filter((piece) => piece.startsWith('string:')), ['string:«أ\\»', 'string:«ب «{» \n ج»']);
+    assert.ok(pieces(source).includes('control:أرجع'));
+    assert.equal(visibleText(renderer.render(source)), source);
+    // A brace inside a string's later line opens no block.
+    const lines = 'عرف ا() {\n    «a\n{ b»\n}';
+    assert.equal(createPresentationText(lines, 'ltr').split('\n')[3][0], RLM);
+});
+
+test('lifetimes and characters are told apart', () => {
+    assert.deepEqual(pieces("&'a T"), ['operator:&', "special:'a"]);
+    assert.deepEqual(pieces("&'ع نص").slice(0, 2), ['operator:&', "special:'ع"]);
+    for (const literal of ["'a'", "'ع'", "'\\n'", "'\\x41'", "'\\u0627'", "'{'"]) assert.deepEqual(pieces(literal), [`literal:${literal}`]);
+});
+
+test('attributes, macros and their captures', () => {
+    assert.equal(pieces('@@test')[0], 'special:@@test');
+    assert.equal(pieces('@@اختبار')[0], 'special:@@اختبار');
+    assert.deepEqual(pieces('macro twice { ($v: expr) -> { $v } }').slice(0, 2), ['declaration:macro', 'function:twice']);
+    assert.deepEqual(pieces('مجمل ضعف { ($ق: تعبير) -> { $ق } }').filter((piece) => /variable|type|function/.test(piece)),
+        ['function:ضعف', 'variable:$ق', 'type:تعبير', 'variable:$ق']);
+    assert.equal(pieces('twice!(1)')[0], 'function:twice!');
+    assert.deepEqual(pieces('a != (b)'), ['operator:!=', 'operator:(', 'operator:)']);
+});
+
+test('contextual words are highlighted where the parser reads them, and are names elsewhere', () => {
+    const has = (source, piece) => assert.ok(pieces(source).includes(piece), `${source}: ${pieces(source)}`);
+    const hasNot = (source, word) => assert.ok(!pieces(source).some((piece) => /^(?:control|keyword|type):/.test(piece)
+        && piece.endsWith(`:${word}`)), source);
+    has('for i in 0..3 {', 'control:in');
+    has('لكل ف في 0..3 {', 'control:في');
+    hasNot('let in: int = 1;', 'in');
+    has('def f<T>(x: T): T where T: Ord {', 'keyword:where');
+    has('عرف د<م>(س: م): م حيث م: مرتب {', 'keyword:حيث');
+    hasNot('where := 1;', 'where');
+    has('let q: Tokens = quote { x };', 'keyword:quote');
+    has('let x: option int = y;', 'type:option');
+    has('ليكن س: متجه نص = [];', 'type:متجه');
+    has('option.some(x)', 'type:option');
+    hasNot('option := 1;', 'option');
+    has('return self;', 'literal:self');
+    has('هذا.س', 'literal:هذا');
+    has('type Handle = opaque;', 'modifier:opaque');
 });
 
 test('editor keeps per-line plaintext bidi plus targeted Latin isolation', () => {

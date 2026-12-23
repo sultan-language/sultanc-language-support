@@ -3,7 +3,8 @@
 
 The compiler remains the only syntax authority. This script intentionally
 contains presentation classifications only; it never invents keyword/operator
-spellings. Both the VS Code extension and GitHub TextMate grammar are generated
+spellings (the few contextual words that only the parser spells are checked
+against its source). Both the VS Code extension and GitHub TextMate grammar are generated
 from the same registry input.
 """
 from __future__ import annotations
@@ -20,7 +21,8 @@ KEYWORD_RE = re.compile(r'^SULTANC__KEYWORD__\(\s*([A-Z0-9_]+)\s*,\s*"([^"]*)"\s
 BOOL_RE = re.compile(r'^SULTANC__BOOL_KEYWORD__\(\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*([01])\s*\)')
 OPERATOR_RE = re.compile(r'^SULTANC__OPERATOR__\(\s*([A-Z0-9_]+)\s*,\s*"([^"]*)"\s*\)')
 NORMALIZED_RE = re.compile(r'SULTANC__IDENTIFIER_NORMALIZED_SCALAR__\(0x([0-9A-Fa-f]+),\s*0x([0-9A-Fa-f]+)\)')
-DEPRECATED_RE = re.compile(r'^SULTANC__KEYWORD_DEPRECATED__\(\s*([A-Z0-9_]+)\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)')
+CONTEXTUAL_RE = re.compile(r'^SULTANC__CONTEXTUAL_RESERVED__\(\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)')
+CONTEXTUAL_TYPE_RE = re.compile(r'^SULTANC__TYPE_CONTEXTUAL__\(\s*([A-Z0-9_]+)\s*,\s*[A-Za-z_]+\s*,\s*"[^"]*"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)')
 IGNORED_RE = re.compile(r'SULTANC__IDENTIFIER_IGNORED_SCALAR__\(0x([0-9A-Fa-f]+)\)')
 START_RANGE_RE = re.compile(r'SULTANC__IDENTIFIER_START_RANGE__\(0x([0-9A-Fa-f]+),\s*0x([0-9A-Fa-f]+)\)')
 START_SCALAR_RE = re.compile(r'SULTANC__IDENTIFIER_START_SCALAR__\(0x([0-9A-Fa-f]+)\)')
@@ -28,36 +30,98 @@ REST_RANGE_RE = re.compile(r'SULTANC__IDENTIFIER_REST_RANGE__\(0x([0-9A-Fa-f]+),
 REST_SCALAR_RE = re.compile(r'SULTANC__IDENTIFIER_REST_SCALAR__\(0x([0-9A-Fa-f]+)\)')
 
 # Editor-only semantic presentation groups. Spellings still come exclusively
-# from token_registry.def.
-CONTROL = {"IF", "ELSE", "RETURN", "WHILE", "MATCH", "WITH"}
-DECLARATION = {"FUNCTION_DEF", "LET", "TYPE", "ALIAS"}
-MODULE = {"FROM", "IMPORT"}
-MODIFIER = {"EXTERN", "UNSAFE", "MUTABLE", "PUBLIC"}
-TYPE_KEYWORDS = {
-    "FUNCTION_TYPE", "ANY", "BOOL", "STRING", "CHAR",
-    "INT", "UINT", "FLOAT", "VOID", "I8", "I16", "I32", "I64", "U8",
-    "U16", "U32", "U64", "F32", "F64", "SLICE_OPERATOR", "BOX_OPERATOR",
+# from token_registry.def. Every Active keyword belongs to one of them: a new
+# compiler keyword stops the generator until it is classified here.
+GROUPS = {
+    "control": {"IF", "ELSE", "RETURN", "WHILE", "FOR", "BREAK", "CONTINUE", "MATCH", "WITH"},
+    "declaration": {"FUNCTION_DEF", "LET", "TYPE", "ALIAS", "STRUCT", "ENUM", "TRAIT", "IMPL"},
+    "module": {"FROM", "IMPORT", "MODULE"},
+    "modifier": {"EXTERN", "UNSAFE", "MUTABLE", "PUBLIC", "COMPTIME", "DYN"},
+    "type": {
+        "FUNCTION_TYPE", "ANY", "BOOL", "STRING", "STR", "CHAR", "INT", "UINT", "VOID",
+        "I8", "I16", "I32", "I64", "I128", "U8", "U16", "U32", "U64", "U128", "F32", "F64",
+        "SLICE_OPERATOR", "BOX_OPERATOR",
+    },
+    "wordOperator": {"OF", "AS"},
+    "literal": {"LIT_UNDEF"},
 }
-WORD_OPERATORS = {"OF", "AS"}
-LITERAL_KEYWORDS = {"LIT_UNDEF"}
-SPECIAL = {"ASSEMBLY"}
-DECLARATION_NAME_KIND = {"FUNCTION_DEF": "function", "TYPE": "type", "LET": "variable", "ALIAS": "type"}
+# Lexed as Active but rejected everywhere by the parser (parser/statements.sn,
+# parser/declarations.sn: SultanC has no inline assembly), so it is shown as
+# the reserved words are.
+REJECTED = {"ASSEMBLY"}
+DECLARATION_NAME_KIND = {
+    "FUNCTION_DEF": "function", "LET": "variable",
+    "TYPE": "type", "ALIAS": "type", "STRUCT": "type", "ENUM": "type", "TRAIT": "type",
+    "MODULE": "module",
+}
+
+# Words the lexer reads as identifiers and the parser gives a meaning in one
+# position. The two registries name some of them (SULTANC__CONTEXTUAL_RESERVED__,
+# SULTANC__TYPE_CONTEXTUAL__); the others are spelled only in the parser, so
+# each is listed with the source that owns it and is checked against it.
+CONTEXTUAL_RESERVED = {"self": "SELF", "Self": "SELF_TYPE", "in": "IN", "macro": "MACRO"}
+PARSER = "compiler/sultanc_parse/src/parser"
+MACRO_EXPANSION = "compiler/sultanc_expand/src/expansion.sn"
+PARSER_WORDS = [
+    ("WHERE", "where", "حيث", f"{PARSER}/declarations.sn"),
+    ("OPAQUE", "opaque", "معتم", f"{PARSER}/declarations.sn"),
+    ("AUTO", "auto", "تلقائية", f"{PARSER}/declarations.sn"),
+    ("LINK", "link", "اربط", f"{PARSER}/declarations.sn"),
+    ("MOVE", "move", "انقل", f"{PARSER}/expressions.sn"),
+    ("QUOTE", "quote", "اقتبس", f"{PARSER}/macros.sn"),
+    ("SIMD", "simd", "حزمة", f"{PARSER}/types.sn"),
+    ("REST", "rest", "بقية", f"{PARSER}/patterns.sn"),
+    ("NONE", "none", "لا_شيء", f"{PARSER}/patterns.sn"),
+    ("SOME", "some", "موجود", f"{PARSER}/patterns.sn"),
+    ("OK", "ok", "نجح", f"{PARSER}/patterns.sn"),
+    ("ERR", "err", "فشل", f"{PARSER}/patterns.sn"),
+]
+# What `$name: kind` in a macro's rule may capture.
+FRAGMENT_KINDS = [
+    ("expr", "تعبير"), ("ident", "اسم"), ("type", "نوع"), ("pattern", "نمط"), ("block", "كتلة"),
+    ("literal", "صريح"), ("stmt", "جملة"), ("item", "تصريح"), ("tokens", "رموز"),
+]
 
 
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def classify(token: str) -> str:
-    if token in CONTROL: return "control"
-    if token in DECLARATION: return "declaration"
-    if token in MODULE: return "module"
-    if token in MODIFIER: return "modifier"
-    if token in TYPE_KEYWORDS: return "type"
-    if token in WORD_OPERATORS: return "wordOperator"
-    if token in LITERAL_KEYWORDS: return "literal"
-    if token in SPECIAL: return "special"
-    return "keyword"
+def classify(token: str, lifecycle: str) -> str:
+    if lifecycle == "Future_Reserved" or token in REJECTED:
+        return "reserved"
+    for group, members in GROUPS.items():
+        if token in members:
+            return group
+    raise SystemExit(f"keyword {token} is new in the compiler: classify it in GROUPS")
+
+
+def parse_contextual_words(root: Path, registry: str, types: str) -> list[dict]:
+    words: list[dict] = []
+    for raw in registry.splitlines():
+        if match := CONTEXTUAL_RE.match(raw.strip()):
+            english, arabic = match.groups()
+            if english not in CONTEXTUAL_RESERVED:
+                raise SystemExit(f"contextual word `{english}` is new in the compiler: name it in CONTEXTUAL_RESERVED")
+            words.append({"word": CONTEXTUAL_RESERVED[english], "english": english, "arabic": arabic})
+    for raw in types.splitlines():
+        if match := CONTEXTUAL_TYPE_RE.match(raw.strip()):
+            word, english, arabic = match.groups()
+            words.append({"word": word, "english": english, "arabic": arabic})
+    expected = set(CONTEXTUAL_RESERVED.values()) | {"OPTION", "RESULT", "VECTOR"}
+    if {entry["word"] for entry in words} != expected:
+        raise SystemExit("the compiler's contextual words changed: update CONTEXTUAL_RESERVED and the grammars")
+    for word, english, arabic, source in PARSER_WORDS:
+        require_spellings(root, source, english, arabic)
+        words.append({"word": word, "english": english, "arabic": arabic})
+    return words
+
+
+def require_spellings(root: Path, source: str, *spellings: str) -> None:
+    text = (root / source).read_text(encoding="utf-8")
+    for spelling in spellings:
+        if f"«{spelling}»" not in text:
+            raise SystemExit(f"{source} no longer spells «{spelling}»")
 
 
 def parse_ranges(pattern: re.Pattern[str], source: str) -> list[tuple[int, int]]:
@@ -86,13 +150,13 @@ def parse_identifier_policy(path: Path) -> dict:
     }
 
 
-def parse_registry(path: Path, policy: dict) -> dict:
+def parse_registry(root: Path, path: Path, types_path: Path, policy: dict) -> dict:
     source = path.read_text(encoding="utf-8")
+    types = types_path.read_text(encoding="utf-8")
     tokens: dict[str, dict] = {}
     keywords: list[dict] = []
     booleans: list[dict] = []
     operators: list[dict] = []
-    deprecated: list[dict] = []
 
     for raw in source.splitlines():
         line = raw.strip()
@@ -111,9 +175,6 @@ def parse_registry(path: Path, policy: dict) -> dict:
         elif match := BOOL_RE.match(line):
             english, arabic, value = match.groups()
             booleans.append({"english": english, "arabic": arabic, "value": int(value)})
-        elif match := DEPRECATED_RE.match(line):
-            name, old, canonical = match.groups()
-            deprecated.append({"token": name, "spelling": old, "canonical": canonical})
         elif match := OPERATOR_RE.match(line):
             name, spelling = match.groups()
             operators.append({"token": name, "spelling": spelling})
@@ -126,7 +187,7 @@ def parse_registry(path: Path, policy: dict) -> dict:
 
     groups = {name: [] for name in (
         "control", "declaration", "module", "modifier", "type", "wordOperator",
-        "special", "keyword", "literal", "reserved",
+        "literal", "reserved",
     )}
     keyword_entries: list[dict] = []
     declaration_names: dict[str, str] = {}
@@ -134,7 +195,7 @@ def parse_registry(path: Path, policy: dict) -> dict:
 
     for entry in keywords:
         lifecycle = tokens[entry["token"]]["lifecycle"]
-        group = "reserved" if lifecycle == "Future_Reserved" else classify(entry["token"])
+        group = classify(entry["token"], lifecycle)
         full = {**entry, "group": group, "lifecycle": lifecycle}
         keyword_entries.append(full)
         for spelling in (entry["english"], entry["arabic"]):
@@ -155,12 +216,17 @@ def parse_registry(path: Path, policy: dict) -> dict:
     for values in groups.values():
         values[:] = sorted(dict.fromkeys(values), key=lambda item: (-len(item), item))
 
+    for english, arabic in FRAGMENT_KINDS:
+        require_spellings(root, MACRO_EXPANSION, english, arabic)
+
     range_objects = lambda ranges: [{"start": a, "end": b} for a, b in ranges]
     return {
         "schemaVersion": 1,
         "generatedFrom": {
             "tokenRegistry": str(path.name),
             "tokenRegistrySha256": sha256_text(source),
+            "typeRegistry": str(types_path.name),
+            "typeRegistrySha256": sha256_text(types),
             "identifierPolicy": str("identifier_policy_registry.def"),
             "identifierPolicySha256": policy["sha256"],
         },
@@ -173,7 +239,8 @@ def parse_registry(path: Path, policy: dict) -> dict:
             "restScalars": policy["restScalars"],
         },
         "keywords": keyword_entries,
-        "deprecatedKeywords": deprecated,
+        "contextualWords": parse_contextual_words(root, source, types),
+        "fragmentKinds": [{"english": english, "arabic": arabic} for english, arabic in FRAGMENT_KINDS],
         "booleanLiterals": booleans,
         "groups": groups,
         "declarationNames": declaration_names,
@@ -226,19 +293,6 @@ def operator_regex(operators: Iterable[str]) -> str:
     return "(?:" + "|".join(re.escape(value) for value in values) + ")"
 
 
-def declaration_pattern(surface: dict, tokens: set[str], keyword_scope: str, name_scope: str,
-                        ignored: Sequence[int], start_class: str, rest_class: str) -> dict:
-    words: list[str] = []
-    for entry in surface["keywords"]:
-        if entry["token"] in tokens:
-            words.extend([entry["english"], entry["arabic"]])
-    identifier = rf"{start_class}{rest_class}*"
-    return {
-        "match": rf"({bounded(words, ignored, rest_class)})\s+({identifier})",
-        "captures": {"1": {"name": keyword_scope}, "2": {"name": name_scope}},
-    }
-
-
 def generate_grammar(surface: dict) -> dict:
     policy = surface["identifierPolicy"]
     ignored = policy["ignoredCodepoints"]
@@ -251,19 +305,130 @@ def generate_grammar(surface: dict) -> dict:
     rest_scalars = list(policy["restScalars"]) + start_scalars
     start_class = onig_class(start_ranges, start_scalars)
     rest_class = onig_class(start_ranges + rest_ranges, rest_scalars)
+    identifier = rf"{start_class}{rest_class}*"
 
+    def words(spellings: Iterable[str]) -> str:
+        return bounded(spellings, ignored, rest_class)
+
+    def tokens(*names: str) -> str:
+        return words(spelling for entry in surface["keywords"] if entry["token"] in names
+                     for spelling in (entry["english"], entry["arabic"]))
+
+    def contextual(*names: str) -> str:
+        return words(spelling for entry in surface["contextualWords"] if entry["word"] in names
+                     for spelling in (entry["english"], entry["arabic"]))
+
+    reserved = words(spelling for group in surface["groups"].values() for spelling in group)
+    name = rf"(?!{reserved}){identifier}"
+
+    def declaration(names: Sequence[str], keyword_scope: str, name_scope: str) -> dict:
+        return {
+            "match": rf"({tokens(*names)})\s+({identifier})",
+            "captures": {"1": {"name": keyword_scope}, "2": {"name": name_scope}},
+        }
+
+    digits = "[0-9](?:_?[0-9])*"
+    exponent = f"[eE][+-]?{digits}"
     patterns: list[dict] = [
         {"include": "#comments"},
         {"include": "#guillemetStrings"},
         {"include": "#doubleStrings"},
         {"include": "#characters"},
-        declaration_pattern(surface, {"FUNCTION_DEF"}, "storage.type.function.sultanc", "entity.name.function.sultanc", ignored, start_class, rest_class),
-        declaration_pattern(surface, {"TYPE", "ALIAS"}, "storage.type.type.sultanc", "entity.name.type.sultanc", ignored, start_class, rest_class),
-        declaration_pattern(surface, {"LET"}, "storage.type.variable.sultanc", "variable.other.readwrite.sultanc", ignored, start_class, rest_class),
-        {"name": "constant.numeric.hex.sultanc", "match": rf"(?<!{rest_class})0[xX][0-9A-Fa-f](?:_?[0-9A-Fa-f])*(?!{rest_class})"},
-        {"name": "constant.numeric.binary.sultanc", "match": rf"(?<!{rest_class})0[bB][01](?:_?[01])*(?!{rest_class})"},
-        {"name": "constant.numeric.float.sultanc", "match": rf"(?<!{rest_class})[0-9](?:_?[0-9])*\.[0-9](?:_?[0-9])*(?:[eE][+-]?[0-9](?:_?[0-9])*)?(?!{rest_class})"},
-        {"name": "constant.numeric.integer.sultanc", "match": rf"(?<!{rest_class})[0-9](?:_?[0-9])*(?!{rest_class})"},
+        # `'a`: tried after the character literals, as the lexer does.
+        {
+            "name": "entity.name.type.lifetime.sultanc",
+            "match": rf"(')(?:{identifier})",
+            "captures": {"1": {"name": "punctuation.definition.lifetime.sultanc"}},
+        },
+        # `@public` is the modifier; every other `@name` / `@@name` is an attribute.
+        {
+            "match": rf"(@)\s*({tokens('PUBLIC')})",
+            "captures": {
+                "1": {"name": "punctuation.definition.attribute.sultanc"},
+                "2": {"name": "storage.modifier.sultanc"},
+            },
+        },
+        {
+            "match": rf"(@@?)\s*({identifier}(?:\s*\.\s*{identifier})*)",
+            "captures": {
+                "1": {"name": "punctuation.definition.attribute.sultanc"},
+                "2": {"name": "entity.other.attribute-name.sultanc"},
+            },
+        },
+        # Macros: `$name: kind`, `$name`, `macro NAME {`, `name!(...)`, `quote {`.
+        {
+            "match": rf"(\$)({identifier})\s*(:)\s*({words(s for kind in surface['fragmentKinds'] for s in (kind['english'], kind['arabic']))})",
+            "captures": {
+                "1": {"name": "punctuation.definition.metavariable.sultanc"},
+                "2": {"name": "variable.other.metavariable.sultanc"},
+                "3": {"name": "keyword.operator.sultanc"},
+                "4": {"name": "storage.type.fragment.sultanc"},
+            },
+        },
+        {
+            "name": "variable.other.metavariable.sultanc",
+            "match": rf"(\$)(?:{identifier})",
+            "captures": {"1": {"name": "punctuation.definition.metavariable.sultanc"}},
+        },
+        {
+            "match": rf"({contextual('MACRO')})\s+({name})(?=\s*\{{)",
+            "captures": {"1": {"name": "storage.type.macro.sultanc"}, "2": {"name": "entity.name.function.macro.sultanc"}},
+        },
+        {
+            "match": rf"({name})\s*(!)(?=\s*[(\[{{])",
+            "captures": {"1": {"name": "entity.name.function.macro.sultanc"}, "2": {"name": "entity.name.function.macro.sultanc"}},
+        },
+        {"name": "keyword.other.quote.sultanc", "match": rf"{contextual('QUOTE')}(?=\s*\{{)"},
+        # After one `.` any word is a name, the reserved ones too (`std.string`).
+        {
+            "match": rf"(?<!\.)(\.)(?!\.)\s*({identifier})",
+            "captures": {"1": {"name": "keyword.operator.sultanc"}, "2": {"name": "variable.other.member.sultanc"}},
+        },
+        # `type NAME<T> = opaque;`
+        {
+            "match": rf"({tokens('TYPE')})\s+({identifier})\s*(<[^>]*>)?\s*(=)\s*({contextual('OPAQUE')})(?=\s*;)",
+            "captures": {
+                "1": {"name": "storage.type.type.sultanc"},
+                "2": {"name": "entity.name.type.sultanc"},
+                "3": {"patterns": [{"include": "$self"}]},
+                "4": {"name": "keyword.operator.sultanc"},
+                "5": {"name": "storage.modifier.sultanc"},
+            },
+        },
+        declaration(["FUNCTION_DEF"], "storage.type.function.sultanc", "entity.name.function.sultanc"),
+        declaration(["TYPE", "ALIAS", "STRUCT", "ENUM", "TRAIT"], "storage.type.type.sultanc", "entity.name.type.sultanc"),
+        declaration(["LET"], "storage.type.variable.sultanc", "variable.other.readwrite.sultanc"),
+        declaration(["MODULE"], "keyword.control.import.sultanc", "entity.name.namespace.sultanc"),
+        # `for pattern in values`, written on one line. The other `for`s (a
+        # counting loop's, an impl's) hold no `in`.
+        {
+            "begin": rf"({tokens('FOR')})(?=\s[^;]*{contextual('IN')})",
+            "beginCaptures": {"1": {"name": "keyword.control.sultanc"}},
+            "end": rf"({contextual('IN')})|$",
+            "endCaptures": {"1": {"name": "keyword.control.sultanc"}},
+            "patterns": [{"include": "$self"}],
+        },
+        # Words with a meaning in one position: each is matched with what
+        # follows it there and stays an ordinary name elsewhere.
+        {"name": "keyword.other.where.sultanc", "match": rf"{contextual('WHERE')}(?=\s+{name}|\s*$)"},
+        {"name": "storage.modifier.sultanc", "match": rf"{contextual('AUTO')}(?=\s+{tokens('TRAIT')})"},
+        {"name": "storage.modifier.sultanc", "match": rf"{contextual('MOVE')}(?=\s+{tokens('FUNCTION_TYPE')})"},
+        {"name": "keyword.control.import.sultanc", "match": rf"{contextual('LINK')}(?=\s*[\"«])"},
+        {"name": "keyword.other.rest.sultanc", "match": rf"{contextual('REST')}(?=\s+{name})"},
+        {"name": "support.type.sultanc", "match": rf"{contextual('SIMD')}(?=\s*<)"},
+        {
+            "name": "support.type.sultanc",
+            "match": rf"{contextual('OPTION', 'RESULT', 'VECTOR')}(?=\s+(?!{tokens('AS', 'WITH', 'IF')}|{contextual('IN')}){start_class}|\s+[&*](?=\S)|\s+\(|\s+\[\]|\s*\.\s*{contextual('NONE', 'SOME', 'OK', 'ERR')})",
+        },
+        {"name": "variable.language.self.sultanc", "match": contextual("SELF")},
+        {"name": "support.type.self.sultanc", "match": contextual("SELF_TYPE")},
+        {"name": "constant.numeric.hex.sultanc", "match": rf"(?<!{rest_class})0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*(?!{rest_class})"},
+        {"name": "constant.numeric.binary.sultanc", "match": rf"(?<!{rest_class})0b[01](?:_?[01])*(?!{rest_class})"},
+        {"name": "constant.numeric.float.sultanc", "match": rf"(?<!{rest_class}){digits}(?:\.{digits}(?:{exponent})?|{exponent})(?!{rest_class})"},
+        {"name": "constant.numeric.integer.sultanc", "match": rf"(?<!{rest_class}){digits}(?!{rest_class})"},
+        # `_5` is reserved by the lexer; `_` alone matches anything.
+        {"name": "keyword.other.reserved.sultanc", "match": rf"(?<!{rest_class})_[0-9]+(?!{rest_class})"},
+        {"name": "variable.language.wildcard.sultanc", "match": rf"(?<!{rest_class})_(?!{rest_class})"},
     ]
 
     scope_for_group = {
@@ -273,14 +438,11 @@ def generate_grammar(surface: dict) -> dict:
         "modifier": "storage.modifier.sultanc",
         "type": "support.type.sultanc",
         "wordOperator": "keyword.operator.word.sultanc",
-        "special": "keyword.other.special.sultanc",
         "literal": "constant.language.sultanc",
         "reserved": "keyword.other.reserved.sultanc",
-        "keyword": "keyword.other.sultanc",
     }
     for group, scope in scope_for_group.items():
-        if surface["groups"][group]:
-            patterns.append({"name": scope, "match": bounded(surface["groups"][group], ignored, rest_class)})
+        patterns.append({"name": scope, "match": words(surface["groups"][group])})
     patterns.append({"name": "keyword.operator.sultanc", "match": operator_regex(surface["operators"])})
 
     string_escape = r'\\(?:[nrt\\"]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})'
@@ -299,12 +461,12 @@ def generate_grammar(surface: dict) -> dict:
                 "end": "$",
             }]},
             "stringEscapes": {"patterns": [{"name": "constant.character.escape.sultanc", "match": string_escape}]},
-            "characterEscapes": {"patterns": [{"name": "constant.character.escape.sultanc", "match": char_escape}]},
             "guillemetStrings": {
                 "name": "string.quoted.other.guillemet.raw.sultanc",
                 "begin": "«",
                 "beginCaptures": {"0": {"name": "punctuation.definition.string.begin.sultanc"}},
-                "end": "»|$",
+                # A raw string spans lines, so only `»` ends it.
+                "end": "»",
                 "endCaptures": {"0": {"name": "punctuation.definition.string.end.sultanc"}},
                 # Recursive inclusion mirrors SultanC's balanced raw-string lexer:
                 # nested «...» pairs are part of the same raw string and backslashes
@@ -321,7 +483,8 @@ def generate_grammar(surface: dict) -> dict:
             },
             "characters": {
                 "name": "constant.character.sultanc",
-                "match": rf"'(?:{char_escape}|[^\\'\r\n])'",
+                "match": rf"'(?:({char_escape})|[^\\'\r\n])'",
+                "captures": {"1": {"name": "constant.character.escape.sultanc"}},
             },
         },
     }
@@ -329,14 +492,14 @@ def generate_grammar(surface: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("registry", type=Path, help="compiler token_registry.def")
-    parser.add_argument("--identifier-policy", type=Path, required=True)
+    parser.add_argument("compiler", type=Path, help="root of a SultanC checkout")
     parser.add_argument("--surface", type=Path, required=True)
     parser.add_argument("--grammar", type=Path, required=True)
     args = parser.parse_args()
 
-    policy = parse_identifier_policy(args.identifier_policy)
-    surface = parse_registry(args.registry, policy)
+    registries = args.compiler / "tools" / "generate" / "registry"
+    policy = parse_identifier_policy(registries / "identifier_policy_registry.def")
+    surface = parse_registry(args.compiler, registries / "token_registry.def", registries / "type_registry.def", policy)
     grammar = generate_grammar(surface)
     args.surface.parent.mkdir(parents=True, exist_ok=True)
     args.grammar.parent.mkdir(parents=True, exist_ok=True)

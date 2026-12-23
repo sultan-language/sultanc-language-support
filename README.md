@@ -12,7 +12,7 @@ grammars/
 tree-sitter-sultanc/           tree-sitter grammar, scanner, canonical queries, corpus
 editors/
   vscode/                      VS Code extension
-  zed/                         Zed extension (grammar + sultanc-lsp)
+  zed/                         Zed extension (grammar + sultanc-analyzer)
   neovim/                      Neovim plugin (filetype, queries, LSP setup)
   helix/                       Helix languages.toml and queries
 metadata/
@@ -28,7 +28,7 @@ tools/
 tests/
   verify_language_support.py   consistency checks
   verify_tree_sitter.py        grammar fixtures, incremental reparse, whole-checkout parse
-  editors/neovim_test.lua      headless Neovim: highlights, folds, sultanc-lsp diagnostics
+  editors/neovim_test.lua      headless Neovim: highlights, folds, sultanc-analyzer diagnostics
 ```
 
 ## Source of truth
@@ -44,11 +44,11 @@ python3 tests/verify_language_support.py
 
 ## Consumers
 
-- `sultanc-vscode` stages the grammar and syntax surface when testing/packaging.
+- `editors/vscode` copies the grammar and the syntax surface when testing/packaging (`tools/sync-grammar.js`).
 - GitHub Linguist submission material lives under `linguist/`.
 - `tree-sitter-sultanc/grammar.js` reads keyword spellings from `metadata/syntax-surface.json`; Zed, Neovim and Helix use its generated queries.
 - Future editor integrations should consume these assets rather than maintain their own SultanC keyword/operator tables.
 
 ## String forms
 
-SultanC has two string surfaces. `"..."` uses escape sequences such as `\\n`, `\\t`, `\\"`, and `\\\\`. `«...»` is a raw balanced string: backslashes have no escape meaning, embedded quotes are literal, and nested `«...»` pairs are supported. The shared TextMate grammar models the same distinction for GitHub/editor highlighting.
+SultanC has two string surfaces. `"..."` uses escape sequences such as `\n`, `\t`, `\"` and `\\`, and ends on its line. `«...»` is a raw balanced string: backslashes have no escape meaning, embedded quotes are literal, it may span lines, and nested `«...»` pairs are supported. The shared TextMate grammar models the same distinction for GitHub/editor highlighting.

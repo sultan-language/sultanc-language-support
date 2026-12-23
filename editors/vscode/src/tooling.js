@@ -3,7 +3,6 @@
 // Compiler-facing features, as mature language extensions provide them
 // (rust-analyzer's Run lens and $rustc matcher, vscode-go's tasks):
 //   - Run / Check / Build the current file as VS Code tasks with a problem matcher
-//   - "▶ Run | ✓ Check" CodeLens above the program entry (main / الرئيسية)
 //   - "Explain SULTANC-…" quick action backed by `sultanc explain`
 // The compiler runs from the SultanC home, where it resolves library/.
 
@@ -12,6 +11,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const vscode = require('vscode');
+const { supaxHome } = require('./serverLocator');
 
 const TASK_TYPE = 'sultanc';
 
@@ -22,13 +22,12 @@ function isArabicDocument(document) {
     return arabic > latin;
 }
 
-/** Compiler executable: `sultanc.compiler.path`, else <home>/build/sultanc. */
 /**
  * The compiler for Run / Check / Build / tests and the check on save:
  *   1. `sultanc.compiler.path`
  *   2. <home>/build/sultanc (a checkout)
  *   3. $SULTANC
- *   4. ~/.supax/bin/sultanc (Supax's tools/install.sh)
+ *   4. $SUPAX_HOME/bin/sultanc, else ~/.supax/bin/sultanc (Supax's tools/install.sh)
  *   5. sultanc on PATH
  */
 function compilerPath(home, env = process.env, isFile = (p) => { try { return fs.statSync(p).isFile(); } catch (_) { return false; } }) {
@@ -38,7 +37,7 @@ function compilerPath(home, env = process.env, isFile = (p) => { try { return fs
     const candidates = [];
     if (home) candidates.push(path.join(home, 'build', name));
     if (env.SULTANC) candidates.push(env.SULTANC);
-    candidates.push(path.join(os.homedir(), '.supax', 'bin', name));
+    candidates.push(path.join(supaxHome(env), 'bin', name));
     for (const dir of (env.PATH || '').split(path.delimiter)) if (dir) candidates.push(path.join(dir, name));
     return candidates.find(isFile) || null;
 }

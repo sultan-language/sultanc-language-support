@@ -67,37 +67,74 @@
         return null;
     }
 
-    /**
-     * Build an editor-only presentation buffer. Every physical line gets an
-     * invisible first-strong anchor so Chromium cannot treat punctuation-only
-     * SultanC lines such as `};` as LTR paragraphs. The anchors live only in
-     * the webview buffer and are stripped before any edit reaches VS Code.
-     */
-    function structuralDelimiters(line) {
-        const result = [];
+    // ---- Literals ----------------------------------------------------------
+    // Where the comment, string or character that starts at `index` ends, or
+    // `index` when none starts there (compiler/sultanc_lexer/src/text.sn).
+
+    /** `«...»`: raw, over any number of lines, with nested pairs. */
+    function rawStringEnd(text, index, depth = 0) {
+        let level = depth;
+        let end = index;
+        while (end < text.length) {
+            if (text[end] === '«') level += 1;
+            else if (text[end] === '»') level -= 1;
+            end += 1;
+            if (level === 0) break;
+        }
+        return { end, depth: level };
+    }
+
+    /** `"..."`: ends on its line, `\\` escapes the next character. */
+    function quotedStringEnd(text, index) {
+        let end = index + 1;
+        while (end < text.length && text[end] !== '\n' && text[end] !== '\r') {
+            if (text[end] === '"') return end + 1;
+            end += text[end] === '\\' && end + 1 < text.length && text[end + 1] !== '\n' ? 2 : 1;
+        }
+        return end;
+    }
+
+    // One character or one escape between quotes; a quote that starts
+    // anything else starts a lifetime (`'a`).
+    const characterLiteral = /'(?:\\(?:[nrt\\']|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})|[^\\'\r\n])'/uy;
+
+    function characterEnd(text, index) {
+        characterLiteral.lastIndex = index;
+        return characterLiteral.test(text) ? characterLiteral.lastIndex : index;
+    }
+
+    function literalEnd(text, index) {
+        if (text.startsWith('//', index)) {
+            const newline = text.indexOf('\n', index);
+            return newline < 0 ? text.length : newline;
+        }
+        if (text[index] === '«') return rawStringEnd(text, index).end;
+        if (text[index] === '"') return quotedStringEnd(text, index);
+        if (text[index] === "'") return characterEnd(text, index);
+        return index;
+    }
+
+    /** The brackets of one line; `depth` is that of the raw string it starts in. */
+    function structuralDelimiters(line, depth) {
+        const delimiters = [];
         let index = 0;
-        let quote = null;
+        let level = depth;
         while (index < line.length) {
-            if (!quote && line.startsWith('//', index)) break;
-            const char = line[index];
-            if (quote) {
-                if (char === '\\') {
-                    index += 2;
-                    continue;
-                }
-                if ((quote === '«' && char === '»') || char === quote) quote = null;
-                index += 1;
+            if (level > 0 || line[index] === '«') {
+                const raw = rawStringEnd(line, index, level);
+                index = raw.end;
+                level = raw.depth;
                 continue;
             }
-            if (char === '«' || char === '"' || char === "'") {
-                quote = char;
-                index += 1;
+            const end = literalEnd(line, index);
+            if (end > index) {
+                index = end;
                 continue;
             }
-            if ('{}[]()'.includes(char)) result.push(char);
+            if ('{}[]()'.includes(line[index])) delimiters.push(line[index]);
             index += 1;
         }
-        return result;
+        return { delimiters, depth: level };
     }
 
     function matchingOpen(close) {
@@ -107,14 +144,22 @@
         return null;
     }
 
+    /**
+     * Build an editor-only presentation buffer. Every physical line gets an
+     * invisible first-strong anchor so Chromium cannot treat punctuation-only
+     * SultanC lines such as `};` as LTR paragraphs. The anchors live only in
+     * the webview buffer and are stripped before any edit reaches VS Code.
+     */
     function createPresentationText(text, fallbackDirection = 'ltr', forcedDirection = null) {
         const lines = text.split('\n');
         const rendered = [];
         const stack = [];
         let inherited = fallbackDirection === 'rtl' ? 'rtl' : 'ltr';
+        let rawDepth = 0;
 
         for (const line of lines) {
-            const delimiters = structuralDelimiters(line);
+            const { delimiters, depth } = structuralDelimiters(line, rawDepth);
+            rawDepth = depth;
             const strong = firstStrongDirection(line);
             let structuralDirection = null;
             if (!strong && delimiters.length > 0 && matchingOpen(delimiters[0])) {
@@ -197,7 +242,10 @@
         const policy = surface.identifierPolicy;
         const ignoredCodepoints = new Set(policy.ignoredCodepoints || []);
         const operators = [...(surface.operators || [])].sort((a, b) => b.length - a.length);
+        const normalizedCodepoints = new Map((policy.normalizedCodepoints || []).map(({ from, to }) => [from, to]));
         const keywordMap = new Map();
+        const keywordTokens = new Map();
+        const contextualWords = new Map();
         const declarationNames = new Map();
         const pairedGlyphs = new Set(['(', ')', '[', ']', '{', '}']);
 
@@ -216,7 +264,9 @@
         function canonicalIdentifier(text) {
             let result = '';
             for (const char of text) {
-                if (!ignoredCodepoints.has(char.codePointAt(0))) result += char;
+                const value = char.codePointAt(0);
+                if (ignoredCodepoints.has(value)) continue;
+                result += normalizedCodepoints.has(value) ? String.fromCodePoint(normalizedCodepoints.get(value)) : char;
             }
             return result;
         }
@@ -228,43 +278,81 @@
             declarationNames.set(canonicalIdentifier(word), kind);
         }
 
-        function scanString(text, start, opener, closer) {
-            let index = start + opener.length;
-            while (index < text.length) {
-                if (text[index] === '\n' || text[index] === '\r') break;
-                if (text.startsWith(closer, index)) return index + closer.length;
-                if (text[index] === '\\') {
-                    index += 1;
-                    if (index < text.length) index += codePointWidth(text.codePointAt(index));
-                    continue;
-                }
-                index += codePointWidth(text.codePointAt(index));
+        for (const { token, english, arabic } of surface.keywords || []) {
+            for (const word of [english, arabic]) keywordTokens.set(canonicalIdentifier(word), token);
+        }
+        for (const { word, english, arabic } of surface.contextualWords || []) {
+            for (const spelling of [english, arabic]) contextualWords.set(canonicalIdentifier(spelling), word);
+        }
+        const fragmentKinds = new Set((surface.fragmentKinds || [])
+            .flatMap(({ english, arabic }) => [canonicalIdentifier(english), canonicalIdentifier(arabic)]));
+
+        function identifierEnd(text, index) {
+            if (index >= text.length || !isIdentifierStart(text.codePointAt(index))) return index;
+            let end = index + codePointWidth(text.codePointAt(index));
+            while (end < text.length && isIdentifierRest(text.codePointAt(end))) {
+                end += codePointWidth(text.codePointAt(end));
             }
-            return index;
+            return end;
         }
 
-        function scanCharacter(text, start) {
-            let index = start + 1;
-            if (index >= text.length || text[index] === '\n' || text[index] === '\r') return index;
-            if (text[index] === '\\') {
-                index += 1;
-                if (index < text.length) {
-                    const escape = text[index];
-                    index += 1;
-                    const digits = escape === 'x' ? 2 : escape === 'u' ? 4 : escape === 'U' ? 8 : 0;
-                    index = Math.min(text.length, index + digits);
-                }
-            } else {
-                index += codePointWidth(text.codePointAt(index));
-            }
-            if (text[index] === "'") index += 1;
-            return index;
+        function skipSpace(text, index) {
+            let end = index;
+            while (end < text.length && /[\s\u200E\u200F\u061C]/u.test(text[end])) end += 1;
+            return end;
         }
 
+        /** What follows `index`: a name, its keyword token if it is one, or the character there. */
+        function following(text, index) {
+            const start = skipSpace(text, index);
+            const end = identifierEnd(text, start);
+            if (end === start) return { character: text[start] || '', start, end };
+            const canonical = canonicalIdentifier(text.slice(start, end));
+            return { name: canonical, keyword: keywordTokens.get(canonical), start, end, spaced: start > index };
+        }
+
+        /**
+         * The class of a word the parser gives a meaning only where it stands
+         * (`where`, `in`, `option T`, ...), or null where it is a plain name.
+         */
+        function contextualKind(word, text, end, state) {
+            const next = following(text, end);
+            const beforeName = next.name !== undefined && !next.keyword;
+            switch (word) {
+            case 'SELF': return 'literal';
+            case 'SELF_TYPE': return 'type';
+            case 'IN': return state.forPattern ? 'control' : null;
+            case 'MACRO': return beforeName && following(text, next.end).character === '{' ? 'declaration' : null;
+            case 'QUOTE': return next.character === '{' ? 'keyword' : null;
+            case 'WHERE': return beforeName ? 'keyword' : null;
+            case 'REST': return beforeName ? 'keyword' : null;
+            case 'AUTO': return next.keyword === 'TRAIT' ? 'modifier' : null;
+            case 'MOVE': return next.keyword === 'FUNCTION_TYPE' ? 'modifier' : null;
+            case 'LINK': return next.character === '"' || next.character === '«' ? 'module' : null;
+            case 'OPAQUE': return state.typeAlias && next.character === ';' ? 'modifier' : null;
+            case 'SIMD': return next.character === '<' ? 'type' : null;
+            case 'OPTION':
+            case 'RESULT':
+            case 'VECTOR': {
+                if (next.character === '.') {
+                    const member = contextualWords.get(following(text, next.start + 1).name);
+                    return ['NONE', 'SOME', 'OK', 'ERR'].includes(member) ? 'type' : null;
+                }
+                if (next.name !== undefined) {
+                    return ['AS', 'WITH', 'IF'].includes(next.keyword) || contextualWords.get(next.name) === 'IN'
+                        ? null : 'type';
+                }
+                if (next.start === end) return null;
+                return next.character === '(' || /^(?:[&*]\S|\[\])/u.test(text.slice(next.start, next.start + 2))
+                    ? 'type' : null;
+            }
+            default: return null;
+            }
+        }
 
         function matchNumber(text, index) {
             const source = text.slice(index);
-            const match = source.match(/^(?:0[xX][0-9A-Fa-f](?:_?[0-9A-Fa-f])*|0[bB][01](?:_?[01])*|[0-9](?:_?[0-9])*\.[0-9](?:_?[0-9])*(?:[eE][+-]?[0-9](?:_?[0-9])*)?|[0-9](?:_?[0-9])*)/);
+            const match = source.match(/^(?:0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*|0b[01](?:_?[01])*|[0-9](?:_?[0-9])*(?:\.[0-9](?:_?[0-9])*)?(?:[eE][+-]?[0-9](?:_?[0-9])*)?)/);
             return match ? match[0] : '';
         }
 
@@ -293,39 +381,59 @@
             let index = 0;
             let pendingDeclarationName = null;
             let lineNumber = 0;
+            // Set by `for` until its `in`, and by `type` until its `;`.
+            const state = { forPattern: false, typeAlias: false };
+            let afterDot = false;
             const lineDirections = text.split('\n').map(firstStrongDirection);
 
             while (index < text.length) {
-                if (text.startsWith('//', index)) {
-                    let end = text.indexOf('\n', index);
-                    if (end < 0) end = text.length;
-                    output += span('comment', text.slice(index, end));
-                    index = end;
+                const literal = literalEnd(text, index);
+                if (literal > index) {
+                    const raw = text.slice(index, literal);
+                    const kind = raw.startsWith('//') ? 'comment' : raw.startsWith("'") ? 'literal' : 'string';
+                    output += span(kind, raw);
+                    lineNumber += raw.split('\n').length - 1;
+                    index = literal;
+                    if (kind !== 'comment') {
+                        pendingDeclarationName = null;
+                        afterDot = false;
+                    }
                     continue;
                 }
 
-                if (text.startsWith('«', index)) {
-                    const end = scanString(text, index, '«', '»');
-                    output += span('string', text.slice(index, end));
-                    index = end;
-                    pendingDeclarationName = null;
-                    continue;
+                if (text[index] === "'" || text[index] === '$') {
+                    // `'a` is a lifetime; `$name` a macro's capture, `$name: kind` in its pattern.
+                    const end = identifierEnd(text, index + 1);
+                    if (end > index + 1) {
+                        const lifetime = text[index] === "'";
+                        output += span(lifetime ? 'special' : 'variable', text.slice(index, end));
+                        index = end;
+                        pendingDeclarationName = null;
+                        const colon = following(text, end);
+                        const kind = !lifetime && colon.character === ':' ? following(text, colon.start + 1) : {};
+                        if (kind.name !== undefined && fragmentKinds.has(kind.name)) {
+                            output += escapeHtml(text.slice(end, colon.start)) + span('operator', ':')
+                                + escapeHtml(text.slice(colon.start + 1, kind.start))
+                                + span('type', text.slice(kind.start, kind.end));
+                            lineNumber += text.slice(end, kind.end).split('\n').length - 1;
+                            index = kind.end;
+                        }
+                        continue;
+                    }
                 }
 
-                if (text[index] === '"') {
-                    const end = scanString(text, index, '"', '"');
-                    output += span('string', text.slice(index, end));
-                    index = end;
-                    pendingDeclarationName = null;
-                    continue;
-                }
-
-                if (text[index] === "'") {
-                    const end = scanCharacter(text, index);
-                    output += span('literal', text.slice(index, end));
-                    index = end;
-                    pendingDeclarationName = null;
-                    continue;
+                if (text[index] === '@') {
+                    // `@@name.path` is an attribute; `@public` is the modifier.
+                    const signs = text.startsWith('@@', index) ? 2 : 1;
+                    const name = following(text, index + signs);
+                    if (name.name !== undefined && name.keyword !== 'PUBLIC') {
+                        let end = name.end;
+                        while (text[end] === '.' && identifierEnd(text, end + 1) > end + 1) end = identifierEnd(text, end + 1);
+                        output += identifierAtom('special', text.slice(index, end), lineDirections[lineNumber] === 'rtl');
+                        index = end;
+                        pendingDeclarationName = null;
+                        continue;
+                    }
                 }
 
                 const indexedWildcard = text.slice(index).match(/^_[0-9]+/);
@@ -359,22 +467,33 @@
                 }
 
                 if (isIdentifierStart(current)) {
-                    let end = index + codePointWidth(current);
-                    while (end < text.length) {
-                        const value = text.codePointAt(end);
-                        if (!isIdentifierRest(value)) break;
-                        end += codePointWidth(value);
-                    }
-
+                    let end = identifierEnd(text, index);
                     const word = text.slice(index, end);
                     const canonical = canonicalIdentifier(word);
-                    const group = keywordMap.get(canonical);
+                    // After a dot, and where a module is named, a reserved word is a
+                    // name; a type's word is also the name of a `let` (`ليكن ص64: ...`).
+                    const named = afterDot || pendingDeclarationName === 'module'
+                        || (pendingDeclarationName === 'variable' && keywordMap.get(canonical) === 'type');
+                    afterDot = false;
+                    const group = named ? undefined : keywordMap.get(canonical);
                     const isolateLatin = lineDirections[lineNumber] === 'rtl';
-                    if (group) {
+                    const contextual = named || group || pendingDeclarationName
+                        ? null
+                        : contextualKind(contextualWords.get(canonical), text, end, state);
+                    if (group || contextual) {
                         // Keep keywords transparent to paragraph-direction detection.
                         // Their own letters already carry the correct strong direction.
-                        output += span(group, word);
+                        output += span(group || contextual, word);
                         pendingDeclarationName = declarationNames.get(canonical) || null;
+                        const token = keywordTokens.get(canonical);
+                        if (token === 'FOR') state.forPattern = following(text, end).character !== '(';
+                        if (token === 'TYPE') state.typeAlias = true;
+                        if (contextual && contextualWords.get(canonical) === 'IN') state.forPattern = false;
+                        if (contextual === 'declaration') pendingDeclarationName = 'function';
+                    } else if (!pendingDeclarationName && text[end] === '!' && '([{'.includes(following(text, end + 1).character || ' ')) {
+                        // `name!(...)`: a macro call.
+                        end += 1;
+                        output += identifierAtom('function', text.slice(index, end), isolateLatin);
                     } else if (pendingDeclarationName) {
                         const presentationKind = pendingDeclarationName === 'type' ? 'typeName' : pendingDeclarationName;
                         output += identifierAtom(presentationKind, word, isolateLatin);
@@ -409,6 +528,10 @@
                         : span('operator', operator);
                     index += operator.length;
                     pendingDeclarationName = null;
+                    // `..` is a range, and a word after it is no member.
+                    afterDot = operator === '.' && text[index] !== '.' && text[index - 2] !== '.';
+                    if (operator === ';' || operator === '{') state.forPattern = false;
+                    if (operator === ';') state.typeAlias = false;
                     continue;
                 }
 
@@ -416,7 +539,7 @@
                 const raw = text.slice(index, index + width);
                 output += escapeHtml(raw);
                 if (raw === '\n') lineNumber += 1;
-                if (!/\s/u.test(raw)) pendingDeclarationName = null;
+                if (!/[\s\u200E\u200F\u061C]/u.test(raw)) pendingDeclarationName = null;
                 index += width;
             }
 
@@ -436,6 +559,7 @@
         stripPresentationMarks,
         sourceOffsetFromPresentation,
         presentationOffsetFromSource,
+        literalEnd,
         LRM,
         RLM,
     });

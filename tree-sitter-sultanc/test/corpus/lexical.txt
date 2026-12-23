@@ -39,8 +39,8 @@ let c: char = '\n';
 Numbers
 ============================================================
 
-let a: int = 0x_ff + 0b1010 + 1_000;
-let f: f64 = 1.5e3;
+let a: int = 0xff_00 + 0b1010 + 1_000;
+let f: f64 = 1.5e3 + 2e-3;
 
 ------------------------------------------------------------
 
@@ -56,7 +56,9 @@ let f: f64 = 1.5e3;
   (const_declaration
     (identifier)
     (primitive_type)
-    (float)))
+    (binary_expression
+      (float)
+      (float))))
 
 ============================================================
 Alef variants are canonical keywords
@@ -122,3 +124,76 @@ def main():‏ int { return 0; }
     (block
       (return_statement
         (integer)))))
+
+============================================================
+Lifetimes and characters
+============================================================
+
+def f(a: &'a int, b: &'حياة int): bool { return c < 'a' || c == '\''; }
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (reference_type
+          (lifetime)
+          (primitive_type)))
+      (parameter
+        (identifier)
+        (reference_type
+          (lifetime)
+          (primitive_type))))
+    (primitive_type)
+    (block
+      (return_statement
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (character))
+          (binary_expression
+            (identifier)
+            (character
+              (escape_sequence))))))))
+
+============================================================
+A reserved word after a dot is a name
+============================================================
+
+import std.string.from;
+let a: int = b.type.خطأ;
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (path
+      (identifier)
+      (identifier)
+      (identifier)))
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (field_expression
+      (field_expression
+        (identifier)
+        (identifier))
+      (identifier))))
+
+============================================================
+Raw strings span lines and follow direction marks
+============================================================
+
+ليكن س: نص =‏ «سطر
+  «آخر» "\»;
+
+------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (identifier)
+    (primitive_type)
+    (raw_string)))

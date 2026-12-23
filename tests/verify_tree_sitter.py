@@ -5,10 +5,11 @@ usage: verify_tree_sitter.py [/path/to/sultanc]
 
 1. generated parser and editor queries are up to date;
 2. `tree-sitter test` passes (corpus trees and highlight assertions);
-3. with a checkout: every .sn file under library/ compiler/ examples/ tests/
-   tools/ parses without ERROR/MISSING nodes, unless the compiler itself
-   rejects it with a SULTANC-PARSE-* or SULTANC-LEX-* diagnostic. The only
-   documented exception is Kashida inside a keyword (KASHIDA_KEYWORDS).
+3. every query file, the editors' copies included, compiles against the
+   grammar;
+4. with a checkout: every .sn file under library/ compiler/ examples/ tests/
+   tools/ parses without ERROR/MISSING nodes, unless the compiler's own lexer
+   or parser rejects it (SYNTAX_REJECTIONS).
 
 Set TREE_SITTER to the CLI (default: tree-sitter-sultanc/node_modules/.bin/tree-sitter).
 """
@@ -25,9 +26,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GRAMMAR = ROOT / "tree-sitter-sultanc"
 CLI = os.environ.get("TREE_SITTER") or str(GRAMMAR / "node_modules" / ".bin" / "tree-sitter")
-# The compiler accepts Kashida inside keywords (identifier identity ignores
-# U+0640); a string keyword token cannot. Exact files, exact rows.
-KASHIDA_KEYWORDS = {"tests/ar/diagnostics/deprecated/while_old_spelling.sn": [12]}
+# What the compiler reports for text it does not parse: `asm`, a malformed
+# `cfg` predicate, a removed parenthesized value and a renamed keyword have
+# codes of their own.
+SYNTAX_REJECTIONS = re.compile(r"SULTANC-(PARSE|LEX|ASM|CFG|SYNTAX)-")
 
 
 def run(*args: str, **kw) -> subprocess.CompletedProcess:
@@ -68,6 +70,17 @@ def incremental(env: dict, config: str) -> None:
     print(f"PASS: {checked} incremental edits reparse to the same tree as a fresh parse")
 
 
+def compile_queries(env: dict) -> None:
+    sample = GRAMMAR / "test" / "highlight" / "syntax.sn"
+    files = sorted((GRAMMAR / "queries").glob("*.scm")) + sorted((ROOT / "editors").glob("**/queries/sultanc/*.scm")) \
+        + sorted((ROOT / "editors" / "zed" / "languages").glob("**/*.scm"))
+    for path in files:
+        result = run(CLI, "query", str(path), str(sample), cwd=GRAMMAR, env=env)
+        if result.returncode != 0:
+            sys.exit(f"FAIL: {path.relative_to(ROOT)}\n{result.stderr}")
+    print(f"PASS: {len(files)} query files compile")
+
+
 def main() -> None:
     env = dict(os.environ)
     config = tempfile.mkdtemp(prefix="ts-config-")
@@ -91,6 +104,7 @@ def main() -> None:
     corpus = len(re.findall(r"✓", out))
     print(f"PASS: tree-sitter test ({corpus} checks)")
 
+    compile_queries(env)
     incremental(env, config)
 
     if len(sys.argv) < 2:
@@ -109,16 +123,13 @@ def main() -> None:
             failures[str(Path(m.group(1)).relative_to(home))] = [int(m.group(2)) + 1]
     unexpected = []
     for rel, rows in sorted(failures.items()):
-        if KASHIDA_KEYWORDS.get(rel) == rows:
-            continue
         check = run(str(compiler), "check", str(home / rel), "--diagnostic-format=short", cwd=home)
-        if not re.search(r"SULTANC-(PARSE|LEX)-", check.stdout + check.stderr):
+        if not SYNTAX_REJECTIONS.search(check.stdout + check.stderr):
             unexpected.append(f"{rel}:{rows[0]}")
     if unexpected:
         sys.exit("FAIL: tree-sitter errors in files the compiler parses:\n  " + "\n  ".join(unexpected))
-    rejected = len(failures) - sum(1 for k in failures if k in KASHIDA_KEYWORDS)
     print(f"PASS: {len(files)} files; {len(files) - len(failures)} parse cleanly; "
-          f"{rejected} are rejected by the compiler too; {len(KASHIDA_KEYWORDS)} Kashida keyword exception")
+          f"{len(failures)} are rejected by the compiler too")
 
 
 if __name__ == "__main__":

@@ -68,3 +68,40 @@ module io = std.io;
     (module_path
       (identifier)
       (identifier))))
+
+============================================================
+Import with a library to link, alias in a list, no semicolon
+============================================================
+
+import "math.h" as math link "m", "c";
+from std.io import println as say, print
+module float { ar: عائم };
+module text = core.text;
+
+------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (string)
+    (identifier)
+    (link_clause
+      (string)
+      (string)))
+  (from_import_declaration
+    (path
+      (identifier)
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier))
+  (module_declaration
+    (identifier)
+    (module_spellings
+      (module_spelling
+        (identifier)
+        (identifier))))
+  (module_declaration
+    (identifier)
+    (module_path
+      (identifier)
+      (identifier))))

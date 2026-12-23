@@ -30,7 +30,7 @@ def main() -> None:
         fail("language metadata must identify .sn")
 
     guillemet = (grammar.get("repository") or {}).get("guillemetStrings") or {}
-    if guillemet.get("begin") != "«" or guillemet.get("end") != "»|$":
+    if guillemet.get("begin") != "«" or guillemet.get("end") != "»":
         fail("guillemet raw-string delimiters are incorrect")
     if guillemet.get("patterns") != [{"include": "#guillemetStrings"}]:
         fail("guillemet raw strings must recursively support balanced nesting")

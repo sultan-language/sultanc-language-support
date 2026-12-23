@@ -8,14 +8,17 @@
  * presentation-only characters into the TextDocument.
  */
 (function expose(root, factory) {
-    const api = factory();
+    const syntax = typeof module !== 'undefined' && module.exports
+        ? require('./syntaxRenderer')
+        : root.SultanCSyntaxRenderer;
+    const api = factory(syntax);
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     }
     if (root) {
         root.SultanCEditorOperations = api;
     }
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, ({ literalEnd }) => {
     function lineStartAt(text, offset) {
         const clamped = Math.max(0, Math.min(offset, text.length));
         return text.lastIndexOf('\n', Math.max(0, clamped - 1)) + 1;
@@ -210,28 +213,17 @@
     }
 
     // Indentation of the line holding the bracket that `closer` at `offset`
-    // closes, skipping strings and comments; null when unmatched.
+    // closes, skipping comments, strings and characters; null when unmatched.
     function matchingOpenerIndent(text, offset, closer) {
         const stack = [];
         let index = 0;
         while (index < offset) {
+            const literal = literalEnd(text, index);
+            if (literal > index) {
+                index = literal;
+                continue;
+            }
             const char = text[index];
-            if (char === '/' && text[index + 1] === '/') {
-                const next = text.indexOf('\n', index);
-                index = next === -1 ? offset : next;
-                continue;
-            }
-            if (char === '"') {
-                index += 1;
-                while (index < offset && text[index] !== '"' && text[index] !== '\n') index += text[index] === '\\' ? 2 : 1;
-                index += 1;
-                continue;
-            }
-            if (char === '«') {
-                const close = text.indexOf('»', index);
-                index = close === -1 ? offset : close + 1;
-                continue;
-            }
             if (OPENERS[char]) stack.push(index);
             else if (CLOSERS[char] && stack.length) stack.pop();
             index += 1;

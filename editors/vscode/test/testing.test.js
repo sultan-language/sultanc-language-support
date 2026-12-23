@@ -5,10 +5,11 @@ const assert = require('node:assert');
 const Module = require('module');
 const original = Module._load;
 Module._load = function (request, ...rest) {
-    if (request === 'vscode') return {};
+    if (request === 'vscode') return { workspace: { getConfiguration: () => ({ get: (key, fallback) => fallback }) } };
     return original.call(this, request, ...rest);
 };
 const { parseTestReport, testArguments, debugTestArguments, testIndex, debugTestBinary } = require('../src/testing');
+const { compilerPath } = require('../src/tooling');
 Module._load = original;
 
 test('parses PASS and FAIL lines with their details', () => {
@@ -50,4 +51,10 @@ test('debugging one test: --no-run build arguments, the printed index, a stable 
     assert.strictEqual(testIndex('error: …', 'a'), -1);
     assert.strictEqual(debugTestBinary('/w/a.sn', 't'), debugTestBinary('/w/a.sn', 't'));
     assert.notStrictEqual(debugTestBinary('/w/a.sn', 't'), debugTestBinary('/w/a.sn', 'u'));
+});
+
+test('the installed compiler is found in $SUPAX_HOME, as Supax installs it', () => {
+    const installed = '/opt/supax/bin/sultanc';
+    assert.equal(compilerPath(null, { SUPAX_HOME: '/opt/supax' }, (file) => file === installed), installed);
+    assert.equal(compilerPath(null, { HOME: '/home/x' }, (file) => file === '/home/x/.supax/bin/sultanc'), '/home/x/.supax/bin/sultanc');
 });

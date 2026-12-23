@@ -17,9 +17,10 @@ end
 local function register_parser(grammar)
   local install_info = {
     url = grammar,
-    location = 'tree-sitter-sultanc',
     files = { 'src/parser.c', 'src/scanner.c' },
-    path = grammar .. '/tree-sitter-sultanc', -- `main` branch: local checkout
+    -- `main` branch: a local checkout; `location` and `queries` are under it.
+    path = grammar,
+    location = 'tree-sitter-sultanc',
     queries = 'editors/neovim/queries/sultanc',
   }
   local ok, parsers = pcall(require, 'nvim-treesitter.parsers')

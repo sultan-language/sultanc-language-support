@@ -1,5 +1,9 @@
+import std.io.println;
+
 def main ():int {
     let payload:string = «{"name":"Sultan","age":20,"nested":«raw «deep» text»}»;
     let path:string = «C:\projects\sultan\generated\code.sn»;
+    println(&payload);
+    println(&path);
     return 0;
 }

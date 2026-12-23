@@ -4,10 +4,12 @@
   (enum_type)
   (trait_body)
   (impl_body)
-  (item_block)
   (record_expression)
   (vector_expression)
   (parameters)
   (arguments)
   (match_statement)
+  (match_expression)
+  (macro_declaration)
+  (token_tree)
 ] @fold

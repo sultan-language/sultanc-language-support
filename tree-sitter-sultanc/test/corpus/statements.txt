@@ -43,7 +43,7 @@ def f(v: option int): int {
 def g(n: int): int {
     match n with
     | 1 | 2 -> { return 1; }
-    | range 3 to 9 -> { return 2; }
+    | 3..=9 -> { return 2; }
     | _ -> { return 3; };
 }
 
@@ -99,9 +99,7 @@ def g(n: int): int {
               (integer))))
         (match_arm
           (range_pattern
-            (range_keyword)
             (integer)
-            (range_keyword)
             (integer))
           (block
             (return_statement
@@ -216,3 +214,171 @@ def f(): int {
               (arguments)))))
       (return_statement
         (identifier)))))
+
+============================================================
+For over values, tuple bindings and statement attributes
+============================================================
+
+def f(): int {
+    @@allow(unused_variables)
+    let (a, (b, _)): (int, (int, int)) = t;
+    for (i, x) in v { print(x); }
+    لكل س في م { }
+    return 0;
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (attributed_statement
+        (attribute
+          (path
+            (identifier))
+          (attribute_arguments
+            (identifier)))
+        (let_statement
+          (tuple_pattern
+            (binding_pattern
+              (identifier))
+            (tuple_pattern
+              (binding_pattern
+                (identifier))
+              (wildcard_pattern)))
+          (tuple_type
+            (primitive_type)
+            (tuple_type
+              (primitive_type)
+              (primitive_type)))
+          (identifier)))
+      (for_in_statement
+        (tuple_pattern
+          (binding_pattern
+            (identifier))
+          (binding_pattern
+            (identifier)))
+        (identifier)
+        (block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (arguments
+                (identifier))))))
+      (for_in_statement
+        (binding_pattern
+          (identifier))
+        (identifier)
+        (block))
+      (return_statement
+        (integer)))))
+
+============================================================
+Guards, alternatives, names, ranges, records and vectors in patterns
+============================================================
+
+def f(): int {
+    match v with
+    | (A.b(1) | A.c) as whole if ready -> { return 1; }
+    | 'a'..='z' | ..0 | 5.. | -3..-1 -> { return 2; }
+    | { width, height: h } -> { return h; }
+    | [first, rest tail] -> { return 3; }
+    | [بقية _، rest] -> { return 4; }
+    | some(x) | ok(x) | none -> { return 5; }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block
+      (match_statement
+        (identifier)
+        (match_arm
+          (as_pattern
+            (tuple_pattern
+              (or_pattern
+                (constructor_pattern
+                  (identifier)
+                  (identifier)
+                  (literal_pattern
+                    (integer)))
+                (constructor_pattern
+                  (identifier)
+                  (identifier))))
+            (binding_pattern
+              (identifier)))
+          (guard
+            (identifier))
+          (block
+            (return_statement
+              (integer))))
+        (match_arm
+          (or_pattern
+            (or_pattern
+              (or_pattern
+                (range_pattern
+                  (character)
+                  (character))
+                (range_pattern
+                  (integer)))
+              (range_pattern
+                (integer)))
+            (range_pattern
+              (integer)
+              (integer)))
+          (block
+            (return_statement
+              (integer))))
+        (match_arm
+          (record_pattern
+            (field_pattern
+              (identifier))
+            (field_pattern
+              (identifier)
+              (binding_pattern
+                (identifier))))
+          (block
+            (return_statement
+              (identifier))))
+        (match_arm
+          (vector_pattern
+            (binding_pattern
+              (identifier))
+            (rest_pattern
+              (binding_pattern
+                (identifier))))
+          (block
+            (return_statement
+              (integer))))
+        (match_arm
+          (vector_pattern
+            (rest_pattern
+              (wildcard_pattern))
+            (binding_pattern
+              (identifier)))
+          (block
+            (return_statement
+              (integer))))
+        (match_arm
+          (or_pattern
+            (or_pattern
+              (constructor_pattern
+                (identifier)
+                (binding_pattern
+                  (identifier)))
+              (constructor_pattern
+                (identifier)
+                (binding_pattern
+                  (identifier))))
+            (constructor_pattern
+              (identifier)))
+          (block
+            (return_statement
+              (integer))))))))

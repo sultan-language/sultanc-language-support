@@ -38,14 +38,6 @@
       ]
     },
     {
-      "open": "'",
-      "close": "'",
-      "notIn": [
-        "string",
-        "comment"
-      ]
-    },
-    {
       "open": "«",
       "close": "»",
       "notIn": [
@@ -54,6 +46,7 @@
       ]
     }
   ],
+  "autoCloseBefore": ";:.,،=}])> \n\t",
   "surroundingPairs": [
     [
       "{",
@@ -80,21 +73,14 @@
       "»"
     ]
   ],
-  "wordPattern": "(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)",
+  "wordPattern": "(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s\\$،؟؛«»]+)",
   "indentationRules": {
     "increaseIndentPattern": "^((?!//).)*[\\{\\[\\(]\\s*(//.*)?$",
     "decreaseIndentPattern": "^\\s*[\\}\\]\\)]"
   },
   "onEnterRules": [
     {
-      "beforeText": "^\\s*///.*$",
-      "action": {
-        "indent": "none",
-        "appendText": "/// "
-      }
-    },
-    {
-      "beforeText": "^\\s*//(?!/).*\\S.*$",
+      "beforeText": "^\\s*//.*\\S.*$",
       "afterText": "^\\s*\\S",
       "action": {
         "indent": "none",

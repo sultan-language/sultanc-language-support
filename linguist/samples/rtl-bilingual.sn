@@ -22,6 +22,10 @@
     قد_تفشل: منطقي
 }
 
-عرف compare_byte_vectors_lexicographically(أ: عدد): منطقي {
+عرف helper_name(أ: عدد): منطقي {
+    أرجع أ < 0;
+}
+
+عام عرف compare_byte_vectors_lexicographically(أ: عدد): منطقي {
     أرجع helper_name(أ);
 }

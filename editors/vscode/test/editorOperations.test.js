@@ -90,6 +90,11 @@ test('typing } on a blank line aligns it with the line that opened the block', (
     const braces = 'def f(): int {\n    let s: string = "{";\n    \n';
     const fixed = closingBracketEdit(braces, braces.length - 1, braces.length - 1, '}');
     assert.equal(fixed.text, 'def f(): int {\n    let s: string = "{";\n}\n');
+    for (const literal of ["'{'", '«a «b» {»', '«\\\\» + «{»']) {
+        const text = `def f(): int {\n    let s: T = ${literal};\n    \n`;
+        assert.equal(closingBracketEdit(text, text.length - 1, text.length - 1, '}').text,
+            `def f(): int {\n    let s: T = ${literal};\n}\n`);
+    }
 });
 
 test('completion while typing: a dot or a new word opens, more letters filter, anything else closes', () => {

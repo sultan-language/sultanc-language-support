@@ -337,6 +337,10 @@ function toLspDiagnostic(diagnostic) {
             },
             message: info.message,
         })),
+        // DiagnosticTag has the values of the protocol's; the client keeps
+        // the server's `data` on the diagnostic (expected/found, notes, fixes).
+        tags: diagnostic.tags ? [...diagnostic.tags] : [],
+        data: diagnostic.data ?? null,
     };
 }
 

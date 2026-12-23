@@ -2,7 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": {
     "tokenRegistry": "token_registry.def",
-    "tokenRegistrySha256": "0315be740a41dac012c0a124e7303c274a81996a3ae1a3f5439ba724b7b453ab",
+    "tokenRegistrySha256": "d81a93115273b290ba502be4c2718ba10bc76fb56bcacb8ea3b6887daf505b5b",
+    "typeRegistry": "type_registry.def",
+    "typeRegistrySha256": "000408f16b4cb7ab8ee93a3b567f2a9bc479e8130f55adc9c722fa1d4071ab3a",
     "identifierPolicy": "identifier_policy_registry.def",
     "identifierPolicySha256": "eec4c3d68735a00b1cc50bb2793ef4bdad45c41c29fbad894e525e00a01b4db8"
   },
@@ -122,7 +124,7 @@
       "token": "COMPTIME",
       "english": "comptime",
       "arabic": "ترجمة",
-      "group": "keyword",
+      "group": "modifier",
       "lifecycle": "Active"
     },
     {
@@ -164,7 +166,7 @@
       "token": "MODULE",
       "english": "module",
       "arabic": "وحدة_نمطية",
-      "group": "keyword",
+      "group": "module",
       "lifecycle": "Active"
     },
     {
@@ -248,6 +250,13 @@
       "token": "STRING",
       "english": "string",
       "arabic": "نص",
+      "group": "type",
+      "lifecycle": "Active"
+    },
+    {
+      "token": "STR",
+      "english": "str",
+      "arabic": "نصي",
       "group": "type",
       "lifecycle": "Active"
     },
@@ -360,21 +369,21 @@
       "token": "I128",
       "english": "i128",
       "arabic": "ص128",
-      "group": "keyword",
+      "group": "type",
       "lifecycle": "Active"
     },
     {
       "token": "U128",
       "english": "u128",
       "arabic": "ط128",
-      "group": "keyword",
+      "group": "type",
       "lifecycle": "Active"
     },
     {
       "token": "ASSEMBLY",
       "english": "asm",
       "arabic": "تجميع",
-      "group": "special",
+      "group": "reserved",
       "lifecycle": "Active"
     },
     {
@@ -395,21 +404,21 @@
       "token": "FOR",
       "english": "for",
       "arabic": "لكل",
-      "group": "keyword",
+      "group": "control",
       "lifecycle": "Active"
     },
     {
       "token": "BREAK",
       "english": "break",
       "arabic": "اخرج",
-      "group": "keyword",
+      "group": "control",
       "lifecycle": "Active"
     },
     {
       "token": "CONTINUE",
       "english": "continue",
       "arabic": "استمر",
-      "group": "keyword",
+      "group": "control",
       "lifecycle": "Active"
     },
     {
@@ -423,35 +432,35 @@
       "token": "STRUCT",
       "english": "struct",
       "arabic": "بنية",
-      "group": "keyword",
+      "group": "declaration",
       "lifecycle": "Active"
     },
     {
       "token": "ENUM",
       "english": "enum",
       "arabic": "تعداد",
-      "group": "keyword",
+      "group": "declaration",
       "lifecycle": "Active"
     },
     {
       "token": "TRAIT",
       "english": "trait",
       "arabic": "سمة",
-      "group": "keyword",
+      "group": "declaration",
       "lifecycle": "Active"
     },
     {
       "token": "IMPL",
       "english": "impl",
       "arabic": "نفذ",
-      "group": "keyword",
+      "group": "declaration",
       "lifecycle": "Active"
     },
     {
       "token": "DYN",
       "english": "dyn",
       "arabic": "ديناميكي",
-      "group": "keyword",
+      "group": "modifier",
       "lifecycle": "Active"
     },
     {
@@ -497,7 +506,141 @@
       "lifecycle": "Active"
     }
   ],
-  "deprecatedKeywords": [],
+  "contextualWords": [
+    {
+      "word": "SELF",
+      "english": "self",
+      "arabic": "هذا"
+    },
+    {
+      "word": "SELF_TYPE",
+      "english": "Self",
+      "arabic": "الذات"
+    },
+    {
+      "word": "IN",
+      "english": "in",
+      "arabic": "في"
+    },
+    {
+      "word": "MACRO",
+      "english": "macro",
+      "arabic": "مجمل"
+    },
+    {
+      "word": "OPTION",
+      "english": "option",
+      "arabic": "اختياري"
+    },
+    {
+      "word": "RESULT",
+      "english": "result",
+      "arabic": "نتيجة"
+    },
+    {
+      "word": "VECTOR",
+      "english": "vector",
+      "arabic": "متجه"
+    },
+    {
+      "word": "WHERE",
+      "english": "where",
+      "arabic": "حيث"
+    },
+    {
+      "word": "OPAQUE",
+      "english": "opaque",
+      "arabic": "معتم"
+    },
+    {
+      "word": "AUTO",
+      "english": "auto",
+      "arabic": "تلقائية"
+    },
+    {
+      "word": "LINK",
+      "english": "link",
+      "arabic": "اربط"
+    },
+    {
+      "word": "MOVE",
+      "english": "move",
+      "arabic": "انقل"
+    },
+    {
+      "word": "QUOTE",
+      "english": "quote",
+      "arabic": "اقتبس"
+    },
+    {
+      "word": "SIMD",
+      "english": "simd",
+      "arabic": "حزمة"
+    },
+    {
+      "word": "REST",
+      "english": "rest",
+      "arabic": "بقية"
+    },
+    {
+      "word": "NONE",
+      "english": "none",
+      "arabic": "لا_شيء"
+    },
+    {
+      "word": "SOME",
+      "english": "some",
+      "arabic": "موجود"
+    },
+    {
+      "word": "OK",
+      "english": "ok",
+      "arabic": "نجح"
+    },
+    {
+      "word": "ERR",
+      "english": "err",
+      "arabic": "فشل"
+    }
+  ],
+  "fragmentKinds": [
+    {
+      "english": "expr",
+      "arabic": "تعبير"
+    },
+    {
+      "english": "ident",
+      "arabic": "اسم"
+    },
+    {
+      "english": "type",
+      "arabic": "نوع"
+    },
+    {
+      "english": "pattern",
+      "arabic": "نمط"
+    },
+    {
+      "english": "block",
+      "arabic": "كتلة"
+    },
+    {
+      "english": "literal",
+      "arabic": "صريح"
+    },
+    {
+      "english": "stmt",
+      "arabic": "جملة"
+    },
+    {
+      "english": "item",
+      "arabic": "تصريح"
+    },
+    {
+      "english": "tokens",
+      "arabic": "رموز"
+    }
+  ],
   "booleanLiterals": [
     {
       "english": "true",
@@ -512,42 +655,62 @@
   ],
   "groups": {
     "control": [
+      "continue",
       "return",
+      "break",
       "match",
       "while",
+      "استمر",
       "طالما",
       "else",
       "with",
       "أرجع",
+      "اخرج",
       "طابق",
       "وإلا",
+      "for",
       "إذا",
+      "لكل",
       "if",
       "مع"
     ],
     "declaration": [
+      "struct",
       "alias",
+      "trait",
+      "تعداد",
       "مرادف",
+      "enum",
+      "impl",
       "type",
+      "بنية",
       "ليكن",
       "def",
       "let",
+      "سمة",
       "عرف",
+      "نفذ",
       "نوع"
     ],
     "module": [
+      "وحدة_نمطية",
       "import",
+      "module",
       "استورد",
       "from",
       "من"
     ],
     "modifier": [
+      "comptime",
+      "ديناميكي",
       "mutable",
       "extern",
       "public",
       "unsafe",
+      "ترجمة",
       "خارجي",
       "متغير",
+      "dyn",
       "خطر",
       "عام"
     ],
@@ -560,9 +723,13 @@
       "منطقي",
       "bool",
       "char",
+      "i128",
+      "u128",
       "uint",
       "unit",
       "دالة",
+      "ص128",
+      "ط128",
       "فراغ",
       "any",
       "box",
@@ -572,6 +739,7 @@
       "i32",
       "i64",
       "int",
+      "str",
       "u16",
       "u32",
       "u64",
@@ -585,6 +753,7 @@
       "ع32",
       "ع64",
       "عدد",
+      "نصي",
       "fn",
       "i8",
       "u8",
@@ -599,36 +768,6 @@
       "as",
       "of"
     ],
-    "special": [
-      "تجميع",
-      "asm"
-    ],
-    "keyword": [
-      "وحدة_نمطية",
-      "comptime",
-      "continue",
-      "ديناميكي",
-      "module",
-      "struct",
-      "break",
-      "trait",
-      "استمر",
-      "ترجمة",
-      "تعداد",
-      "enum",
-      "i128",
-      "impl",
-      "u128",
-      "اخرج",
-      "بنية",
-      "ص128",
-      "ط128",
-      "dyn",
-      "for",
-      "سمة",
-      "لكل",
-      "نفذ"
-    ],
     "literal": [
       "undefined",
       "false",
@@ -640,11 +779,15 @@
     "reserved": [
       "استخدم",
       "float",
+      "تجميع",
       "عائم",
+      "asm",
       "use"
     ]
   },
   "declarationNames": {
+    "module": "module",
+    "وحدة_نمطية": "module",
     "def": "function",
     "عرف": "function",
     "alias": "type",
@@ -652,7 +795,13 @@
     "let": "variable",
     "ليكن": "variable",
     "type": "type",
-    "نوع": "type"
+    "نوع": "type",
+    "struct": "type",
+    "بنية": "type",
+    "enum": "type",
+    "تعداد": "type",
+    "trait": "type",
+    "سمة": "type"
   },
   "operators": [
     ">>>",
@@ -692,7 +841,8 @@
     ")",
     "[",
     "]",
-    "?"
+    "?",
+    "$"
   ],
   "operatorEntries": [
     {
@@ -846,6 +996,10 @@
     {
       "token": "QUESTION_OPERATOR",
       "spelling": "?"
+    },
+    {
+      "token": "DOLLAR_OPERATOR",
+      "spelling": "$"
     }
   ]
 }

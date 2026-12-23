@@ -11,8 +11,10 @@ if pcall(vim.treesitter.start) then
   vim.wo[0][0].foldmethod = 'expr'
   vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
   vim.wo[0][0].foldlevel = 99
-  local ok, ts_indent = pcall(require, 'nvim-treesitter.indent')
-  if ok and ts_indent then
-    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  local ok, treesitter = pcall(require, 'nvim-treesitter')
+  if ok then
+    -- The `main` branch has a Lua function, `master` a Vim one.
+    vim.bo.indentexpr = treesitter.indentexpr and "v:lua.require'nvim-treesitter'.indentexpr()"
+      or 'nvim_treesitter#indent()'
   end
 end

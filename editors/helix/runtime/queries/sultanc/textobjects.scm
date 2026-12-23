@@ -11,10 +11,3 @@
 (closure_parameter) @parameter.inside
 (arguments (_) @parameter.inside)
 (comment) @comment.around
-(block) @block.around
-(while_statement body: (block) @loop.inside) @loop.around
-(for_statement body: (block) @loop.inside) @loop.around
-(if_statement consequence: (block) @conditional.inside) @conditional.around
-(match_arm body: (block) @conditional.inside) @conditional.around
-(call_expression) @call.around
-(return_statement) @return.around

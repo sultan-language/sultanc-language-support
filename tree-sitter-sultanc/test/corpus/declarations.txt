@@ -207,40 +207,6 @@ def check(): unit { }
     (block)))
 
 ============================================================
-Target conditional
-============================================================
-
-if (os == linux) {
-    def name(): string { return "linux"; }
-} else {
-    def name(): string { return "other"; }
-};
-
-------------------------------------------------------------
-
-(source_file
-  (target_conditional
-    (binary_expression
-      (identifier)
-      (identifier))
-    (item_block
-      (function_declaration
-        (identifier)
-        (parameters)
-        (primitive_type)
-        (block
-          (return_statement
-            (string)))))
-    (item_block
-      (function_declaration
-        (identifier)
-        (parameters)
-        (primitive_type)
-        (block
-          (return_statement
-            (string)))))))
-
-============================================================
 Struct and enum with type parameters and bounds
 ============================================================
 
@@ -432,9 +398,10 @@ def show(s: &dyn Shape): unit { }
         (identifier)
         (reference_type
           (dyn_type
-            (named_type
-              (path
-                (identifier)))))))
+            (trait_bounds
+              (named_type
+                (path
+                  (identifier))))))))
     (primitive_type)
     (block)))
 
@@ -457,17 +424,16 @@ def run(f: fn(): unit + Send): unit { let g: fn(): int + Send + Sync = f; }
     (record_type
       (field_declaration
         (identifier)
-        (bounded_function_type
-          (function_type
-            (reference_type
-              (named_type
-                (path
-                  (identifier))))
-            (reference_type
-              (named_type
-                (path
-                  (identifier))))
-            (primitive_type))
+        (function_type
+          (reference_type
+            (named_type
+              (path
+                (identifier))))
+          (reference_type
+            (named_type
+              (path
+                (identifier))))
+          (primitive_type)
           (named_type
             (path
               (identifier)))
@@ -476,14 +442,13 @@ def run(f: fn(): unit + Send): unit { let g: fn(): int + Send + Sync = f; }
               (identifier)))))))
   (type_declaration
     (identifier)
-    (bounded_function_type
-      (function_type
-        (named_type
-          (path
-            (identifier)))
-        (named_type
-          (path
-            (identifier))))
+    (function_type
+      (named_type
+        (path
+          (identifier)))
+      (named_type
+        (path
+          (identifier)))
       (named_type
         (path
           (identifier)))))
@@ -492,9 +457,8 @@ def run(f: fn(): unit + Send): unit { let g: fn(): int + Send + Sync = f; }
     (parameters
       (parameter
         (identifier)
-        (bounded_function_type
-          (function_type
-            (primitive_type))
+        (function_type
+          (primitive_type)
           (named_type
             (path
               (identifier))))))
@@ -502,13 +466,355 @@ def run(f: fn(): unit + Send): unit { let g: fn(): int + Send + Sync = f; }
     (block
       (let_statement
         (identifier)
-        (bounded_function_type
-          (function_type
-            (primitive_type))
+        (function_type
+          (primitive_type)
           (named_type
             (path
               (identifier)))
           (named_type
             (path
               (identifier))))
+        (identifier)))))
+
+============================================================
+Attributes: arguments, cfg predicates, members and `@public`
+============================================================
+
+@@cfg(any(target_os = "linux", not(target_arch = "wasm32")))
+@@deprecated(since: "0.2", note: "use other")
+@public def f(): unit { }
+@@repr(u8)
+@@اشتق(نسخ، استنساخ)
+enum E { @@default A, B of int }
+struct S { @@cfg(debug) a: int, b: int }
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (attribute
+      (path
+        (identifier))
+      (attribute_arguments
+        (call_expression
+          (identifier)
+          (arguments
+            (configuration_option
+              (identifier)
+              (string))
+            (call_expression
+              (identifier)
+              (arguments
+                (configuration_option
+                  (identifier)
+                  (string))))))))
+    (attribute
+      (path
+        (identifier))
+      (attribute_arguments
+        (named_argument
+          (identifier)
+          (string))
+        (named_argument
+          (identifier)
+          (string))))
+    (visibility)
+    (identifier)
+    (parameters)
+    (primitive_type)
+    (block))
+  (enum_declaration
+    (attribute
+      (path
+        (identifier))
+      (attribute_arguments
+        (primitive_type)))
+    (attribute
+      (path
+        (identifier))
+      (attribute_arguments
+        (identifier)
+        (identifier)))
+    (identifier)
+    (enum_type
+      (enum_variant
+        (attribute
+          (path
+            (identifier)))
+        (identifier))
+      (enum_variant
+        (identifier)
+        (primitive_type))))
+  (struct_declaration
+    (identifier)
+    (record_type
+      (field_declaration
+        (attribute
+          (path
+            (identifier))
+          (attribute_arguments
+            (identifier)))
+        (identifier)
+        (primitive_type))
+      (field_declaration
+        (identifier)
+        (primitive_type)))))
+
+============================================================
+Where clauses, lifetimes and bounds
+============================================================
+
+def longest<'a, T: Ord + ?Sized>(x: &'a T, y: &'a mutable T): &'a T
+    where T: Fn(int): bool + Send, T.Item: Iterator<Item = T>,
+{ return x; }
+سمة ج<ت>: مكرر حيث ت: نسخ { }
+impl<T> Shape for Box<T> where T: Shape { }
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (lifetime)
+      (type_parameter
+        (identifier)
+        (trait_bounds
+          (named_type
+            (path
+              (identifier)))
+          (relaxed_bound
+            (named_type
+              (path
+                (identifier)))))))
+    (parameters
+      (parameter
+        (identifier)
+        (reference_type
+          (lifetime)
+          (named_type
+            (path
+              (identifier)))))
+      (parameter
+        (identifier)
+        (reference_type
+          (lifetime)
+          (mutable_type
+            (named_type
+              (path
+                (identifier)))))))
+    (reference_type
+      (lifetime)
+      (named_type
+        (path
+          (identifier))))
+    (where_clause
+      (where_predicate
+        (named_type
+          (path
+            (identifier)))
+        (trait_bounds
+          (call_trait_type
+            (path
+              (identifier))
+            (primitive_type)
+            (primitive_type))
+          (named_type
+            (path
+              (identifier)))))
+      (where_predicate
+        (named_type
+          (path
+            (identifier)
+            (identifier)))
+        (trait_bounds
+          (named_type
+            (path
+              (identifier))
+            (type_arguments
+              (type_binding
+                (identifier)
+                (named_type
+                  (path
+                    (identifier)))))))))
+    (block
+      (return_statement
+        (identifier))))
+  (trait_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)))
+    (trait_bounds
+      (named_type
+        (path
+          (identifier))))
+    (where_clause
+      (where_predicate
+        (named_type
+          (path
+            (identifier)))
+        (trait_bounds
+          (named_type
+            (path
+              (identifier))))))
+    (trait_body))
+  (impl_declaration
+    (type_parameters
+      (type_parameter
+        (identifier)))
+    (named_type
+      (path
+        (identifier)))
+    (named_type
+      (path
+        (identifier))
+      (type_arguments
+        (named_type
+          (path
+            (identifier)))))
+    (where_clause
+      (where_predicate
+        (named_type
+          (path
+            (identifier)))
+        (trait_bounds
+          (named_type
+            (path
+              (identifier))))))
+    (impl_body)))
+
+============================================================
+Parameter aliases and defaults
+============================================================
+
+def f(width alias عرض: int, comptime n: int, v: vector int = []): int;
+
+------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (vector_type
+          (type_constructor)
+          (primitive_type))
+        (vector_expression)))
+    (primitive_type)))
+
+============================================================
+Opaque, simd and function types
+============================================================
+
+type File = opaque;
+type Lanes = simd<f32, 4>;
+type Handler = fn(&str): result unit, string + Send;
+
+------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (identifier)
+    (opaque_type))
+  (type_declaration
+    (identifier)
+    (simd_type
+      (type_constructor)
+      (primitive_type)
+      (integer)))
+  (type_declaration
+    (identifier)
+    (function_type
+      (reference_type
+        (primitive_type))
+      (result_type
+        (type_constructor)
+        (primitive_type)
+        (primitive_type))
+      (named_type
+        (path
+          (identifier))))))
+
+============================================================
+Pattern macros
+============================================================
+
+public macro max {
+    ($a: expr) -> { $a };
+    ($a: expr, $( $b: expr ),+) -> { if ($a > 1) $a else max!($( $b ),+) };
+}
+مجمل ل { [$ن: نوع] -> { أصل.س<$ن> } }
+declare!{ A, B }
+declare!(C);
+
+------------------------------------------------------------
+
+(source_file
+  (macro_declaration
+    (visibility)
+    (identifier)
+    (macro_rule
+      (token_tree_pattern
+        (fragment_pattern
+          (metavariable
+            (identifier))
+          (fragment_kind)))
+      (token_tree
+        (metavariable
+          (identifier))))
+    (macro_rule
+      (token_tree_pattern
+        (fragment_pattern
+          (metavariable
+            (identifier))
+          (fragment_kind))
+        (token_repetition
+          (fragment_pattern
+            (metavariable
+              (identifier))
+            (fragment_kind))))
+      (token_tree
+        (token_tree
+          (metavariable
+            (identifier))
+          (integer))
+        (metavariable
+          (identifier))
+        (identifier)
+        (token_tree
+          (token_repetition
+            (metavariable
+              (identifier)))))))
+  (macro_declaration
+    (identifier)
+    (macro_rule
+      (token_tree_pattern
+        (fragment_pattern
+          (metavariable
+            (identifier))
+          (fragment_kind)))
+      (token_tree
+        (identifier)
+        (identifier)
+        (metavariable
+          (identifier)))))
+  (macro_item
+    (macro_invocation
+      (identifier)
+      (token_tree
+        (identifier)
+        (identifier))))
+  (macro_item
+    (macro_invocation
+      (identifier)
+      (token_tree
         (identifier)))))

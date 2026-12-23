@@ -9,7 +9,7 @@
       "highlights": "queries/highlights.scm",
       "locals": "queries/locals.scm",
       "tags": "queries/tags.scm",
-      "injection-regex": "^(sultanc|sn)$"
+      "injection-regex": "^(sultanc|sultan|sn)$"
     }
   ],
   "metadata": {

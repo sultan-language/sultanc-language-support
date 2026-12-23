@@ -88,7 +88,7 @@ function findServer({ configuredPath = '', workspaceFolders = [], env = process.
 }
 
 // The standard library next to a server executable, as the compiler finds its
-// own (compiler/driver/std_location.sn): <bin>/library, <bin>/../library (a
+// own (compiler/sultanc_interface/src/packages/std_location.sn): <bin>/library, <bin>/../library (a
 // checkout's build/), <bin>/../lib/sultanc/library (an install prefix such as
 // ~/.supax). The directory holding that library/.
 function homeNextTo(serverPath, isFile) {

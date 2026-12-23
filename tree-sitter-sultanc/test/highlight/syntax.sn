@@ -1,0 +1,42 @@
+public macro twice {
+//     ^ keyword.function
+//           ^ function.macro
+    ($value: expr) -> { $value + $value };
+//  ^ punctuation.bracket
+//   ^ punctuation.special
+//    ^ variable.parameter
+//           ^ type.builtin
+}
+
+@@cfg(target_os = "linux")
+// <- attribute
+//^ attribute
+//    ^ property
+def longest<'a, T: Ord>(x alias س: &'a T): &'a T where T: Eq {
+//          ^ attribute
+//              ^ type
+//                 ^ type
+//                        ^ keyword
+//                              ^ variable.parameter
+//                                               ^ keyword
+    for i in 0..10 { print(width: i); }
+//        ^ keyword.repeat
+//            ^ operator
+//                         ^ variable.parameter
+    let text: str = twice!(1);
+//            ^ type.builtin
+//                  ^ function.macro
+//                       ^ function.macro
+    let f: fn(int): int = move fn(n: int): int -> n;
+//                        ^ keyword.modifier
+    let q: Tokens = quote { let x: int = 1; };
+//                  ^ keyword
+//                          ^ keyword
+    let o: option int = option.some(1);
+//                      ^ type.builtin
+//                             ^ constructor
+    return some(self.type);
+//         ^ constructor
+//              ^ variable.builtin
+//                   ^ property
+}

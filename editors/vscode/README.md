@@ -8,13 +8,13 @@ All semantic features come from `sultanc-analyzer`, which runs the compiler's ow
 
 | Feature | Notes |
 |---|---|
-| Diagnostics | Compiler diagnostics in **Arabic or English** (per file, or set `sultanc.diagnostics.language`) for the files you have open, live as you type. An error in an imported module shows at the top of the file as information, with its location |
-| Check on save | As rust-analyzer's `cargo check`: after each save the server runs `sultanc check` on the project (`src/main.sn` or `main.sn`, or `sultanc.check.entries`) and shows its errors in **files you have not opened**, in each file's language. Turn off with `sultanc.checkOnSave`. For a SultanC checkout set `"sultanc.check.entries": ["compiler/main.sn"]` |
+| Diagnostics | Compiler diagnostics in **Arabic or English** (per file, or set `sultanc.diagnostics.language`) for the files you have open, live as you type. An error in an imported module shows at the top of the file as information, with its location. Unused imports, unused variables and dead code are warnings, faded in the text editor |
+| Check on save | As rust-analyzer's `cargo check`: after each save the server runs `sultanc check` on the project (`src/main.sn` or `main.sn` of each folder or of each Supax package, a workspace's members included; or `sultanc.check.entries`) and shows its errors in **files you have not opened**, in each file's language. Turn off with `sultanc.checkOnSave`. |
 | Code lens | **▶︎ Run Test** above each test (runs it in the Test Explorer); optional **N references** above declarations (`sultanc.lens.references`) |
 | Hover | Signature as written, doc comment (`//` block above the declaration), full record/enum body. Types are shown in the file's language (`int` / `عدد`), with a link to the definition |
 | Completion | Names in scope with their original spelling; `Enum.` → constructors, `value.` → record fields; keywords in the file's language |
 | Signature help | Declaration as written, with named parameters, while you type `(` and `,` |
-| Navigation | Go to definition/declaration, **implementation** (a declaration written once per target: `if (target.platform == …)` blocks), find references, document highlight, call and type hierarchy |
+| Navigation | Go to definition/declaration, **implementation** (a declaration written once per target: `@@cfg(target_os = "…")`), find references, document highlight, call and type hierarchy |
 | Symbols | Outline, breadcrumbs, workspace symbol search (fuzzy; Alef forms and Kashida match as the compiler resolves names) |
 | Rename | Project-wide, with prepare-rename |
 | Semantic highlighting | Functions, types, records, enums, constructors, parameters, variables |
@@ -47,7 +47,7 @@ The language server, in this order:
 4. the toolchain: `$SUPAX_HOME/bin/sultanc-analyzer` (default `~/.supax/bin`);
 5. `sultanc-analyzer` on `PATH`.
 
-The compiler (Run, Check, Build, tests, debugging, check on save): `sultanc.compiler.path`, `<home>/build/sultanc`, `$SULTANC`, `~/.supax/bin/sultanc`, then `sultanc` on `PATH`.
+The compiler (Run, Check, Build, tests, debugging, check on save): `sultanc.compiler.path`, `<home>/build/sultanc`, `$SULTANC`, `$SUPAX_HOME/bin/sultanc` (default `~/.supax/bin`), then `sultanc` on `PATH`.
 
 The server analyses with the standard library next to it (`~/.supax/lib/sultanc/library` for the toolchain, `library/` for a checkout), as the compiler does. `sultanc.home` overrides it.
 
@@ -59,9 +59,13 @@ The status bar item shows the server state, version, server path and SultanC hom
 |---|---|---|
 | `sultanc.server.path` | `""` | Path to `sultanc-analyzer`; empty uses the installed toolchain (see Setup) |
 | `sultanc.home` | `""` | SultanC home (the server's working directory) |
-| `sultanc.compiler.path` | `""` | The `sultanc` compiler for Run, Check, Build, tests and the check on save |
+| `sultanc.compiler.path` | `""` | The `sultanc` compiler for Run, Check, Build, tests, debugging and the check on save |
+| `sultanc.supax.path` | `""` | The `supax` the server reads package graphs with; empty uses `PATH`, then `~/.supax/bin/supax` |
+| `sultanc.checkOnSave` | `true` | Check the project after each save |
+| `sultanc.check.entries` | `[]` | Entry files of that check; empty finds them (see above) |
 | `sultanc.lens.run` | `true` | "▶︎ Run · Debug" above the program entry and "▶︎ Run Test · Debug" above each test |
 | `sultanc.lens.references` | `false` | Reference counts above declarations |
+| `sultanc.inlayHints.closingBraceHints.enable` / `.minLines` | `true` / `25` | Closing brace hints, and the length a declaration needs to get one |
 | `sultanc.diagnostics.language` | `auto` | `auto` follows each file's surface language; `ar`; `en` |
 | `sultanc.trace.server` | `off` | JSON-RPC trace in the output channel |
 | `sultanc.debug.debugger` | `auto` | `gdb`, `lldb`, or `auto` (lldb on macOS, gdb elsewhere) |
@@ -87,7 +91,7 @@ The editor shares the same `TextDocument` and language server, so hover, complet
 npm install
 npm test                # unit tests (node --test)
 npm run sync-grammar    # copy grammar + metadata from the repository root
-npm run package         # dist/sultanc-<version>.vsix
+npm run package         # dist/sultanc.vsix
 ```
 
 ## Other editors
