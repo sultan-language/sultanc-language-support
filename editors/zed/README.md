@@ -6,8 +6,8 @@ actions).
 
 ## Install as a dev extension
 
-1. Set `rev` in `extension.toml` to a commit of this repository that contains
-   `tree-sitter-sultanc/` (for a local checkout, use
+1. `rev` in `extension.toml` is the commit of this repository whose grammar
+   Zed builds. To build another, change it (for a local checkout, also set
    `repository = "file:///absolute/path/to/sultanc-language-support"`).
 2. In Zed: `zed: install dev extension` and pick `editors/zed`.
 

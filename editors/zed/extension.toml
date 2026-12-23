@@ -11,7 +11,7 @@ repository = "https://github.com/sultan-language/sultanc-language-support"
 # For a local dev install, file:// works:
 #   repository = "file:///absolute/path/to/sultanc-language-support"
 repository = "https://github.com/sultan-language/sultanc-language-support"
-rev = "REPLACE_WITH_COMMIT"
+rev = "66189a572053b0b888423f5e2f3f4192fecc3e61"
 path = "tree-sitter-sultanc"
 
 [language_servers.sultanc-analyzer]

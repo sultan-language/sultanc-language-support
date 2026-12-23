@@ -1,6 +1,7 @@
 # SultanC for Helix
 
-1. Append `languages.toml` to `~/.config/helix/languages.toml` and set `rev`.
+1. Append `languages.toml` to `~/.config/helix/languages.toml`. Its `rev` is the
+   commit of this repository whose grammar Helix builds.
 2. Link the queries: `ln -s "$PWD/runtime/queries/sultanc" ~/.config/helix/runtime/queries/sultanc`.
 3. `hx --grammar fetch && hx --grammar build`.
 4. Install `sultanc-analyzer` into the SultanC toolchain
